@@ -1,0 +1,1423 @@
+import React, { useState, useContext, useEffect, useMemo, useRef } from 'react'
+import { View, Text, SafeAreaView, StyleSheet, ScrollView, Alert, Image, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native'
+import CheckBox from '@react-native-community/checkbox'
+import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
+import { Dropdown } from 'react-native-element-dropdown';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
+import DocumentPicker from '@react-native-documents/picker';
+import { TextInput, LongPressGestureHandler, State } from 'react-native-gesture-handler'
+import { crossIconImg, dateIconImg, deleteImg, editImg, mappinImg, phoneImg, plus, searchImg, uploadImg, userPhoto } from '../utils/Images'
+import CustomHeader from '../components/CustomHeader'
+import CustomButton from '../components/CustomButton'
+import InputField from '../components/InputField';
+import { AuthContext } from '../context/AuthContext';
+import { useHeaderHeight } from "@react-navigation/elements";
+import Loader from '../utils/Loader';
+import { API_URL, GOOGLE_MAP_KEY, GOOGLE_MAP_KEY_ANDROID, GOOGLE_MAP_KEY_IOS } from '@env'
+import axios from 'axios';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import Toast from 'react-native-toast-message';
+import RadioGroup from 'react-native-radio-buttons-group';
+import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
+import RNDateTimePicker from '@react-native-community/datetimepicker'
+import moment from "moment"
+import Modal from "react-native-modal";
+
+const AddShippingDetails = ({ navigation, route }) => {
+    const autocompleteRef = useRef(null);
+
+    const { userInfo } = useContext(AuthContext);
+    const [value, setValue] = useState(null);
+    const [isFocus, setIsFocus] = useState(false);
+    const [isLoading, setIsLoading] = useState(false)
+    const [firstname, setFirstname] = useState('');
+    const [firstNameError, setFirstNameError] = useState('');
+    const [shipperPhoneno, setShipperPhoneNo] = useState('')
+    const [sendername, setSendername] = useState('');
+    const [sendernameError, setsendernameError] = useState('');
+    const [senderphoneno, setSenderPhoneno] = useState('');
+    const [senderphonenoError, setsenderPhonenoError] = useState('');
+    const [recipientname, setRecipientname] = useState('');
+    const [recipientnameError, setrecipientnameError] = useState('');
+    const [loaddesc, setloaddesc] = useState('');
+    const [loaddescError, setloaddescError] = useState('');
+    const [loadcashvalue, setLoadcashvalue] = useState('');
+    const [loadcashvalueError, setloadcashvalueError] = useState('');
+    const [locationpickup, setLocationpickup] = useState('')
+    const [locationpickupLat, setLocationpickupLat] = useState('')
+    const [locationpickupLong, setLocationpickupLong] = useState('')
+    const [locationpickupError, setLocationpickupError] = useState('')
+
+    const [locationdelivery, setLocationdelivery] = useState('')
+    const [locationdeliveryLat, setLocationdeliveryLat] = useState('')
+    const [locationdeliveryLong, setLocationdeliveryLong] = useState('')
+    const [locationdeliveryError, setLocationdeliveryError] = useState('')
+
+    const [cargovalue, setCargoValue] = useState(null);
+    const [isCargoFocus, setCargoIsFocus] = useState(false);
+
+    const [vehiclevalue, setVehicleValue] = useState(null);
+    const [isVehicleFocus, setVehicleIsFocus] = useState(false);
+
+    const [weight, setWeight] = useState('')
+    const [weightError, setWeightError] = useState('')
+    const [length, setLength] = useState('')
+    const [width, setWidth] = useState('')
+    const [height, setHeight] = useState('0')
+    const [dimensionsError, setDimensionsError] = useState('')
+
+    const MIN_DATE = new Date(1930, 0, 1)
+    const MAX_DATE = new Date()
+    const [pickupdate, setpickupDate] = useState('DD-MM-YYYY')
+    const [selectedpickup, setSelectedpickup] = useState(MAX_DATE)
+    const [openpickup, setpickupOpen] = useState(false)
+    const [pickupdateError, setpickupdateError] = useState('')
+
+    const [deliverydate, setdeliveryDate] = useState('DD-MM-YYYY')
+    const [selecteddelivery, setSelecteddelivery] = useState(MAX_DATE)
+    const [opendelivery, setdeliveryOpen] = useState(false)
+    const [deliverydateError, setdeliveryError] = useState('')
+
+    // Pickup and Delivery Time states
+    const [pickupTime, setPickupTime] = useState('HH:mm')
+    const [selectedPickupTime, setSelectedPickupTime] = useState(new Date())
+    const [openPickupTime, setOpenPickupTime] = useState(false)
+    const [pickupTimeError, setPickupTimeError] = useState('')
+
+    const [deliveryTime, setDeliveryTime] = useState('HH:mm')
+    const [selectedDeliveryTime, setSelectedDeliveryTime] = useState(new Date())
+    const [openDeliveryTime, setOpenDeliveryTime] = useState(false)
+    const [deliveryTimeError, setDeliveryTimeError] = useState('')
+
+
+    const [LoadPhoto, setLoadPhoto] = useState(null);
+    const [LoadPhotoError, setLoadPhotoError] = useState('')
+
+
+    const [pickedDocument, setPickedDocument] = useState(null);
+    const [imageFile, setImageFile] = useState(null);
+
+    const [selectedId1, setSelectedId1] = useState('1');
+    const [selectedId2, setSelectedId2] = useState('1');
+
+    const [isModalVisible, setModalVisible] = useState(false);
+    const [modalData, setModalData] = useState(null);
+
+    const headerHeight = useHeaderHeight();
+
+    const radioButtons1 = useMemo(() => ([
+        {
+            id: '1',
+            label: 'For Myself',
+            value: 'For Myself',
+            labelStyle: {
+                color: '#716E6E'
+            },
+            borderColor: '#716E6E',
+            color: '#716E6E',
+            size: 20,
+
+        },
+        {
+            id: '2',
+            label: 'For Others',
+            value: 'For Others',
+            labelStyle: {
+                color: '#716E6E'
+            },
+            borderColor: '#716E6E',
+            color: '#716E6E',
+            size: 20,
+        },
+    ]), []);
+    const radioButtons2 = useMemo(() => ([
+        {
+            id: '1',
+            label: 'Upfront 30% and 70% after pick up',
+            value: 'Upfront 30% and 70% after pick up',
+            labelStyle: {
+                color: '#716E6E'
+            },
+            borderColor: '#716E6E',
+            color: '#716E6E',
+            size: 20,
+
+        }
+    ]), []);
+
+    const [dataCargo, setdataCargo] = useState([])
+
+    const [dataVehicle, setdataVehicle] = useState([])
+
+    const fetchCargoType = () => {
+        AsyncStorage.getItem('userToken', (err, usertoken) => {
+            axios.get(`${API_URL}/api/driver/cargo-list`, {
+                headers: {
+                    "Authorization": 'Bearer ' + usertoken,
+                    "Content-Type": 'application/json'
+                },
+            })
+                .then(res => {
+                    let userInfo = res.data.response.records;
+                    console.log(userInfo, 'cargo-list')
+                    const formattedData = userInfo.map(item => ({
+                        label: item.name,
+                        value: item.name
+                    }));
+                    setdataCargo(formattedData)
+                    setIsLoading(false);
+                })
+                .catch(e => {
+                    console.log(`User fetch error ${e}`)
+                });
+        });
+    }
+
+    const fetchVehicleType = () => {
+        AsyncStorage.getItem('userToken', (err, usertoken) => {
+            axios.get(`${API_URL}/api/driver/vehicle-list`, {
+                headers: {
+                    "Authorization": 'Bearer ' + usertoken,
+                    "Content-Type": 'application/json'
+                },
+            })
+                .then(res => {
+                    let userInfo = res.data.response.records;
+                    console.log(userInfo, 'vehicle-list')
+                    const formattedData = userInfo.map(item => ({
+                        label: item.name,
+                        value: item.name
+                    }));
+                    setdataVehicle(formattedData)
+                    setIsLoading(false);
+                })
+                .catch(e => {
+                    console.log(`User fetch error ${e}`)
+                });
+        });
+    }
+
+    const fetchProfileDetails = () => {
+        AsyncStorage.getItem('userToken', (err, usertoken) => {
+            axios.get(`${API_URL}/api/driver/shipper-me`, {
+                headers: {
+                    "Authorization": 'Bearer ' + usertoken,
+                    "Content-Type": 'application/json'
+                },
+            })
+                .then(res => {
+                    let userInfo = res.data.response.records.data;
+                    console.log(userInfo, 'user details')
+                    const name = userInfo?.name;
+                    const nameParts = name.split(" ");
+                    const firstName = nameParts[0];
+                    const lastName = nameParts.slice(1).join(" ");
+                    setFirstname(name)
+                    setShipperPhoneNo(userInfo?.phone)
+                    setIsLoading(false);
+                })
+                .catch(e => {
+                    console.log(`User fetch error ${e}`)
+                });
+        });
+    }
+
+    useEffect(() => {
+        fetchCargoType()
+        fetchVehicleType()
+        fetchProfileDetails()
+    }, [])
+
+    const pickDocument = async () => {
+        try {
+            const result = await DocumentPicker.pick({
+                type: [DocumentPicker.types.images],
+            });
+
+            //console.log('URI: ', result[0].uri);
+            //console.log('Type: ', result[0].type);
+            //console.log('Name: ', result[0].name);
+            //console.log('Size: ', result[0].size);
+
+            setPickedDocument(result[0]);
+            setLoadPhoto(result[0])
+            //await fileUpload(result[0].uri)
+        } catch (err) {
+            if (DocumentPicker.isCancel(err)) {
+                // User cancelled the document picker
+                console.log('Document picker was cancelled');
+            } else {
+                console.error('Error picking document', err);
+            }
+        }
+    };
+
+
+    const updateProfile = () => {
+        if (selectedId1 == '1') {
+            if (!locationpickup) {
+                setLocationpickupError('Please choose pickup location')
+            } else if (!recipientname) {
+                setrecipientnameError('Please enter recipient name')
+            } else if (!locationdelivery) {
+                setLocationdeliveryError('Please choose delivery location')
+            } else if (!loaddesc) {
+                setloaddescError('Please enter load description')
+            } else if (!weight) {
+                setWeightError('Please enter weight')
+            } else if (!length) {
+                setDimensionsError('Please enter Dimensions')
+            } else if (!width) {
+                setDimensionsError('Please enter Dimensions')
+            } else if (!height) {
+                setDimensionsError('Please enter Dimensions')
+            } else if (pickupdate == 'DD-MM-YYYY') {
+                setpickupdateError('Please enter Pickup date')
+            } else if (pickupTime == 'HH:mm') {
+                setPickupTimeError('Please enter Pickup time')
+            } else if (deliverydate == 'DD-MM-YYYY') {
+                setdeliveryError('Please enter Delivery date')
+            } else if (deliveryTime == 'HH:mm') {
+                setDeliveryTimeError('Please enter Delivery time')
+            } else if (!loadcashvalue) {
+                setloadcashvalueError('Please enter load cash value')
+            } else {
+                submitToModal()
+            }
+        } else {
+            if (!sendername) {
+                setsendernameError('Please enter sender name')
+            } else if (!senderphoneno) {
+                setsenderPhonenoError('Please enter sender phone no')
+            } else if (!locationpickup) {
+                setLocationpickupError('Please choose pickup location')
+            } else if (!recipientname) {
+                setrecipientnameError('Please enter recipient name')
+            } else if (!locationdelivery) {
+                setLocationdeliveryError('Please choose delivery location')
+            } else if (!loaddesc) {
+                setloaddescError('Please enter load description')
+            } else if (!weight) {
+                setWeightError('Please enter weight')
+            } else if (!length) {
+                setDimensionsError('Please enter Dimensions')
+            } else if (!width) {
+                setDimensionsError('Please enter Dimensions')
+            } else if (pickupdate == 'DD-MM-YYYY') {
+                setpickupdateError('Please enter Pickup date')
+            } else if (pickupTime == 'HH:mm') {
+                setPickupTimeError('Please enter Pickup time')
+            } else if (deliverydate == 'DD-MM-YYYY') {
+                setdeliveryError('Please enter Delivery date')
+            } else if (deliveryTime == 'HH:mm') {
+                setDeliveryTimeError('Please enter Delivery time')
+            } else if (!loadcashvalue) {
+                setloadcashvalueError('Please enter load cash value')
+            } else {
+                submitToModal()
+            }
+        }
+
+    }
+
+    const submitToModal = () => {
+        console.log(selectedId1);
+        const option = {
+            "shipping_for": selectedId1 == '1' ? "for_myself" : "for_others",
+            "shipper_name": firstname,
+            "shipper_phone_no": shipperPhoneno,
+            "sender_name": sendername,
+            "sender_phone_no": senderphoneno,
+            "pickup_location": locationpickup,
+            "pickup_lat": locationpickupLat,
+            "pickup_lng": locationpickupLong,
+            "recipient_name": recipientname,
+            "delivery_location": locationdelivery,
+            "delivery_lat": locationdeliveryLat,
+            "delivery_lng": locationdeliveryLong,
+            "load_description": loaddesc,
+            "cargo_type": cargovalue,
+            "verhicle_type": vehiclevalue,
+            "weight": weight,
+            "dimension_l": length,
+            "dimension_b": width,
+            "dimension_h": height,
+            "pickup_date": pickupdate,
+            "pickup_time": pickupTime,
+            "expected_delivery_date": deliverydate,
+            "delivery_time": deliveryTime,
+            "load_cache_value": loadcashvalue,
+            "load_photo": LoadPhoto,
+            "payment_term_options": selectedId2
+
+        }
+        toggleModal(option)
+
+        console.log(option);
+
+    }
+
+    const finalSubmit = () => {
+        console.log(selectedId1);
+        // const option = {
+        //     "shipping_for": selectedId1 == '1' ? "for_myself" : "for_others",
+        //     "shipper_name": firstname,
+        //     "shipper_phone_no": shipperPhoneno,
+        //     "sender_name": sendername,
+        //     "sender_phone_no": senderphoneno,
+        //     "pickup_location": locationpickup,
+        //     "pickup_lat": locationpickupLat,
+        //     "pickup_lng": locationpickupLong,
+        //     "recipient_name": recipientname,
+        //     "delivery_location": locationdelivery,
+        //     "delivery_lat": locationdeliveryLat,
+        //     "delivery_lng": locationdeliveryLong,
+        //     "load_description": loaddesc,
+        //     "cargo_type": cargovalue,
+        //     "verhicle_type": vehiclevalue,
+        //     "weight": weight,
+        //     "dimension_l": length,
+        //     "dimension_b": width,
+        //     "dimension_h": height,
+        //     "pickup_date": moment(pickupdate, "DD-MM-YYYY").format("YYYY-MM-DD"),
+        //     "expected_delivery_date": moment(deliverydate, "DD-MM-YYYY").format("YYYY-MM-DD"),
+        //     "load_cache_value": loadcashvalue,
+        //     "load_photo": LoadPhoto,
+        //     "payment_term_options": selectedId2
+
+        // }
+        // toggleModal(option)
+        const formData = new FormData();
+
+        formData.append("shipping_for", selectedId1 == '1' ? "for_myself" : "for_others");
+        formData.append("shipper_name", selectedId1 == '2' ? "" : firstname);
+        formData.append("shipper_phone_no", selectedId1 == '2' ? "" : shipperPhoneno);
+        formData.append("sender_name", sendername);
+        formData.append("sender_phone_no", senderphoneno);
+        formData.append("pickup_location", locationpickup);
+        formData.append("pickup_lat", locationpickupLat);
+        formData.append("pickup_lng", locationpickupLong);
+        formData.append("recipient_name", recipientname);
+        formData.append("delivery_location", locationdelivery);
+        formData.append("delivery_lat", locationdeliveryLat);
+        formData.append("delivery_lng", locationdeliveryLong);
+        formData.append("load_description", loaddesc);
+        formData.append("cargo_type", cargovalue);
+        formData.append("verhicle_type", vehiclevalue);
+        formData.append("weight", weight);
+        formData.append("dimension_l", length);
+        formData.append("dimension_b", width);
+        formData.append("dimension_h", height);
+        formData.append("pickup_date", moment(pickupdate, "DD-MM-YYYY").format("YYYY-MM-DD"));
+        formData.append("pickup_time", pickupTime);
+        formData.append("expected_delivery_date", moment(deliverydate, "DD-MM-YYYY").format("YYYY-MM-DD"));
+        formData.append("delivery_time", deliveryTime);
+        formData.append("load_cache_value", loadcashvalue);
+        formData.append("payment_term_options", "Upfront 30% and 70% after pick up");
+        // formData.append("load_photo", {
+        //     uri: LoadPhoto.uri,
+        //     name: "photo.jpg",
+        //     type: "image/jpeg"
+        // });
+        if (LoadPhoto != null) {
+            formData.append("load_photo", {
+                uri: LoadPhoto.uri,
+                name: "photo.jpg",
+                type: "image/jpeg"
+            });
+        } else {
+            formData.append("load_photo", "");
+        }
+
+        console.log(formData);
+
+        AsyncStorage.getItem('userToken', (err, usertoken) => {
+            console.log(usertoken, 'usertoken')
+            setIsLoading(true)
+            axios.post(`${API_URL}/api/driver/shipper-upload-load-details`, formData, {
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'multipart/form-data',
+                    "Authorization": 'Bearer ' + usertoken,
+                },
+            })
+                .then(res => {
+                    console.log(res.data)
+                    if (res.data.response.status.code === 200) {
+                        setIsLoading(false)
+                        setModalVisible(false);
+                        Toast.show({
+                            type: 'success',
+                            text1: '',
+                            text2: res.data.response.status.message,
+                            position: 'top',
+                            topOffset: Platform.OS == 'ios' ? 55 : 20
+                        });
+                        navigation.navigate('OrderScreen', { pageFrom: 'PendingShipment' })
+                    } else {
+                        Alert.alert('Oops..', "Something went wrong", [
+                            {
+                                text: 'Cancel',
+                                onPress: () => console.log('Cancel Pressed'),
+                                style: 'cancel',
+                            },
+                            { text: 'OK', onPress: () => console.log('OK Pressed') },
+                        ]);
+                    }
+                })
+                .catch(e => {
+                    setIsLoading(false)
+                    console.log(`user update error ${e}`)
+                    console.log(e.response)
+                    Alert.alert('Oops..', "Something went wrong", [
+                        {
+                            text: 'Cancel',
+                            onPress: () => console.log('Cancel Pressed'),
+                            style: 'cancel',
+                        },
+                        { text: 'OK', onPress: () => console.log('OK Pressed') },
+                    ]);
+                });
+        });
+    }
+
+    const toggleModal = (data = null) => {
+        setModalData(data);
+        setModalVisible(!isModalVisible);
+    };
+
+    const handleAndroidChange = (event, selectedDate) => {
+        if (event.type === 'set') { // User clicked OK
+            const formattedDate = moment(selectedDate).format('DD-MM-YYYY');
+            setSelectedpickup(selectedDate);
+            setpickupDate(formattedDate);
+        }
+        setpickupOpen(false); // Close the picker
+    };
+
+    const handleIOSChange = (event, selectedDate) => {
+        if (selectedDate) {
+            const formattedDate = moment(selectedDate).format('DD-MM-YYYY');
+            setSelectedpickup(selectedDate);
+            setpickupDate(formattedDate);
+        }
+    };
+
+    const handleAndroidChange2 = (event, selectedDate) => {
+        if (event.type === 'set') { // User clicked OK
+            const formattedDate = moment(selectedDate).format('DD-MM-YYYY');
+            setSelecteddelivery(selectedDate);
+            setdeliveryDate(formattedDate);
+        }
+        setdeliveryOpen(false); // Close the picker
+    };
+
+    const handleIOSChange2 = (event, selectedDate) => {
+        if (selectedDate) {
+            const formattedDate = moment(selectedDate).format('DD-MM-YYYY');
+            setSelecteddelivery(selectedDate);
+            setdeliveryDate(formattedDate);
+        }
+    };
+
+    // Add time picker handlers
+    const handleAndroidPickupTime = (event, selectedTime) => {
+        if (event.type === 'set') {
+            const formattedTime = moment(selectedTime).format('HH:mm');
+            setSelectedPickupTime(selectedTime);
+            setPickupTime(formattedTime);
+        }
+        setOpenPickupTime(false);
+    };
+    const handleIOSPickupTime = (event, selectedTime) => {
+        if (selectedTime) {
+            const formattedTime = moment(selectedTime).format('HH:mm');
+            setSelectedPickupTime(selectedTime);
+            setPickupTime(formattedTime);
+        }
+    };
+    const handleAndroidDeliveryTime = (event, selectedTime) => {
+        if (event.type === 'set') {
+            const formattedTime = moment(selectedTime).format('HH:mm');
+            setSelectedDeliveryTime(selectedTime);
+            setDeliveryTime(formattedTime);
+        }
+        setOpenDeliveryTime(false);
+    };
+    const handleIOSDeliveryTime = (event, selectedTime) => {
+        if (selectedTime) {
+            const formattedTime = moment(selectedTime).format('HH:mm');
+            setSelectedDeliveryTime(selectedTime);
+            setDeliveryTime(formattedTime);
+        }
+    };
+
+    if (isLoading) {
+        return (
+            <Loader />
+        )
+    }
+    return (
+        <SafeAreaView style={styles.Container}>
+            <CustomHeader commingFrom={'Add Shipping Details'} onPress={() => navigation.goBack()} title={'Add Shipping Details'} />
+            {/* <KeyboardAwareScrollView> */}
+            <ScrollView keyboardShouldPersistTaps='handled' contentContainerStyle={{ flexGrow: 1 }}>
+                <View style={styles.textinputview}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Are you shipping for yourself or someone else?
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    <View style={{ marginBottom: responsiveHeight(2), marginLeft: -responsiveWidth(2.5) }}>
+                        <RadioGroup
+                            radioButtons={radioButtons1}
+                            onPress={setSelectedId1}
+                            selectedId={selectedId1}
+                            layout='row'
+                            containerStyle={{ flexWrap: 'wrap' }}
+                        />
+                    </View>
+                    {selectedId1 == '1' ?
+                        <>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text
+                                    style={styles.header}>
+                                    Shipper Name
+                                </Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            <View style={styles.inputView}>
+                                <InputField
+                                    label={'Shipper Name'}
+                                    keyboardType=" "
+                                    value={firstname}
+                                    //helperText={'Please enter lastname'}
+                                    inputType={'nonedit'}
+                                    onChangeText={(text) => setFirstname(text)}
+                                />
+                            </View>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text
+                                    style={styles.header}>
+                                    Shipper Phone No
+                                </Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            <View style={styles.inputView}>
+                                <InputField
+                                    label={'Shipper Phone No'}
+                                    keyboardType=" "
+                                    value={shipperPhoneno}
+                                    //helperText={'Please enter lastname'}
+                                    inputType={'nonedit'}
+                                    onChangeText={(text) => setShipperPhoneNo(text)}
+                                />
+                            </View>
+                        </>
+                        :
+                        <>
+
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text
+                                    style={styles.header}>
+                                    Sender Name
+                                </Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            {sendernameError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{sendernameError}</Text> : <></>}
+                            <View style={styles.inputView}>
+                                <InputField
+                                    label={'Enter Sender name'}
+                                    keyboardType=" "
+                                    value={sendername}
+                                    //helperText={'Please enter lastname'}
+                                    inputType={'others'}
+                                    onChangeText={(text) => {
+                                        setSendername(text)
+                                        setsendernameError('')
+                                    }}
+                                />
+                            </View>
+
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text
+                                    style={styles.header}>
+                                    Sender Phone No
+                                </Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            {senderphonenoError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{senderphonenoError}</Text> : <></>}
+                            <View style={styles.inputView}>
+                                <InputField
+                                    label={'Enter Sender name'}
+                                    keyboardType=" "
+                                    value={senderphoneno}
+                                    //helperText={'Please enter lastname'}
+                                    inputType={'others'}
+                                    onChangeText={(text) => {
+                                        setSenderPhoneno(text)
+                                        setsenderPhonenoError('')
+                                    }}
+                                />
+                            </View>
+                        </>
+                    }
+
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Pickup Location
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {locationpickupError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{locationpickupError}</Text> : <></>}
+                    <View style={[styles.inputView, { flex: 1, width: responsiveWidth(88), marginBottom: responsiveHeight(2) }]} >
+                        <GooglePlacesAutocomplete
+                            placeholder="Enter Pickup Location"
+                            minLength={2}
+                            fetchDetails={true}
+                            onPress={(data, details = null) => {
+                                // 'details' is provided when fetchDetails = true
+                                console.log('Place data:', data);
+                                console.log('Place details:', details);
+                                setLocationpickup(details?.formatted_address);
+                                setLocationpickupLat(details?.geometry?.location?.lat)
+                                setLocationpickupLong(details?.geometry?.location?.lng)
+                                setLocationpickupError('')
+                            }}
+                            onFail={error => console.log(error)}
+                            onNotFound={() => console.log('no results')}
+                            query={{
+                                key: Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS,
+                                language: 'en', // language of the results
+                            }}
+                            styles={{
+                                textInput: styles.textInput,
+                                listView: styles.listView,
+                                description: {
+                                    color: '#716E6E', // Text color of the suggestions
+                                    fontSize: responsiveFontSize(1.6),
+                                    fontFamily: 'Outfit-Medium'
+                                },
+                            }}
+                            debounce={200}
+                            enablePoweredByContainer={false}
+                            textInputProps={{
+                                autoCorrect: false,
+                                autoCapitalize: 'none',
+                                placeholderTextColor: '#999999',
+                                onFocus: () => console.log('Input focused'),
+                                onBlur: () => {
+                                    console.log('Input blurred');
+                                    autocompleteRef.current?.focus(); // Refocus input to prevent hiding results
+                                },
+                            }}
+                        />
+
+                    </View>
+
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Recipient Name
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {recipientnameError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{recipientnameError}</Text> : <></>}
+                    <View style={styles.inputView}>
+                        <InputField
+                            label={'Enter Recipient name'}
+                            keyboardType=" "
+                            value={recipientname}
+                            //helperText={'Please enter lastname'}
+                            inputType={'others'}
+                            onChangeText={(text) => setRecipientname(text)}
+                        />
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Delivery Location
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {locationdeliveryError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{locationdeliveryError}</Text> : <></>}
+                    <View style={[styles.inputView, { flex: 1, width: responsiveWidth(88), marginBottom: responsiveHeight(2) }]} >
+                        <GooglePlacesAutocomplete
+                            placeholder="Enter Delivery Location"
+                            minLength={2}
+                            fetchDetails={true}
+                            onPress={(data, details = null) => {
+                                // 'details' is provided when fetchDetails = true
+                                console.log('Place data:', data);
+                                console.log('Place details:', details);
+                                setLocationdelivery(details?.formatted_address);
+                                setLocationdeliveryLat(details?.geometry?.location?.lat)
+                                setLocationdeliveryLong(details?.geometry?.location?.lng)
+                                setLocationdeliveryError('')
+                            }}
+                            onFail={error => console.log(error)}
+                            onNotFound={() => console.log('no results')}
+                            query={{
+                                key: Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS,
+                                language: 'en', // language of the results
+                            }}
+                            styles={{
+                                textInput: styles.textInput,
+                                listView: styles.listView,
+                                description: {
+                                    color: '#716E6E', // Text color of the suggestions
+                                    fontSize: responsiveFontSize(1.6),
+                                    fontFamily: 'Outfit-Medium'
+                                },
+                            }}
+                            debounce={200}
+                            enablePoweredByContainer={false}
+                            textInputProps={{
+                                autoCorrect: false,
+                                autoCapitalize: 'none',
+                                placeholderTextColor: '#999999',
+                                onFocus: () => console.log('Input focused'),
+                                onBlur: () => {
+                                    console.log('Input blurred');
+                                    autocompleteRef.current?.focus(); // Refocus input to prevent hiding results
+                                },
+                            }}
+                        />
+
+                    </View>
+
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Load Description
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {loaddescError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{loaddescError}</Text> : <></>}
+                    <View style={styles.inputView}>
+                        <InputField
+                            label={'Enter Details'}
+                            keyboardType=" "
+                            value={loaddesc}
+                            //helperText={'Please enter lastname'}
+                            inputType={'address'}
+                            onChangeText={(text) => setloaddesc(text)}
+                        />
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Type of Cargo
+                        </Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <Dropdown
+                            style={[styles.dropdownHalf, isCargoFocus && { borderColor: '#DDD' }]}
+                            placeholderStyle={styles.placeholderStyle}
+                            selectedTextStyle={styles.selectedTextStyle}
+                            inputSearchStyle={styles.inputSearchStyle}
+                            itemTextStyle={styles.selectedTextStyle}
+                            data={dataCargo}
+                            //search
+                            maxHeight={300}
+                            labelField="label"
+                            valueField="value"
+                            placeholder={!isCargoFocus ? 'Select Cargo' : '...'}
+                            searchPlaceholder="Search..."
+                            value={cargovalue}
+                            onFocus={() => setCargoIsFocus(true)}
+                            onBlur={() => setCargoIsFocus(false)}
+                            onChange={item => {
+                                setCargoValue(item.value);
+                                setCargoIsFocus(false);
+                            }}
+                        />
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Type of Vehicle
+                        </Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <Dropdown
+                            style={[styles.dropdownHalf, isVehicleFocus && { borderColor: '#DDD' }]}
+                            placeholderStyle={styles.placeholderStyle}
+                            selectedTextStyle={styles.selectedTextStyle}
+                            inputSearchStyle={styles.inputSearchStyle}
+                            itemTextStyle={styles.selectedTextStyle}
+                            data={dataVehicle}
+                            //search
+                            maxHeight={300} 
+                            labelField="label"
+                            valueField="value"
+                            placeholder={!isVehicleFocus ? 'Select Vehicle' : '...'}
+                            searchPlaceholder="Search..."
+                            value={vehiclevalue}
+                            onFocus={() => setVehicleIsFocus(true)}
+                            onBlur={() => setVehicleIsFocus(false)}
+                            onChange={item => {
+                                setVehicleValue(item.value);
+                                setVehicleIsFocus(false);
+                            }}
+                        />
+                    </View>
+
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Weight (Kg)
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {weightError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{weightError}</Text> : <></>}
+                    <View style={styles.inputView}>
+                        <InputField
+                            label={'Enter weight'}
+                            keyboardType="numeric"
+                            value={weight}
+                            //helperText={'Please enter lastname'}
+                            inputType={'others'}
+                            onChangeText={(text) => setWeight(text)}
+                        />
+                    </View>
+
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Dimension (Ft)
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {dimensionsError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{dimensionsError}</Text> : <></>}
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <InputField
+                            label={'Enter length'}
+                            keyboardType="numeric"
+                            value={length}
+                            //helperText={'Please enter lastname'}
+                            inputType={'small'}
+                            onChangeText={(text) => setLength(text)}
+                        />
+                        <InputField
+                            label={'Enter width'}
+                            keyboardType="numeric"
+                            value={width}
+                            //helperText={'Please enter lastname'}
+                            inputType={'small'}
+                            onChangeText={(text) => setWidth(text)}
+                        />
+                        {/* <InputField
+                            label={'Enter height'}
+                            keyboardType="numeric"
+                            value={height}
+                            //helperText={'Please enter lastname'}
+                            inputType={'small'}
+                            onChangeText={(text) => setHeight(text)}
+                        /> */}
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Pick Up Date
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {pickupdateError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupdateError}</Text> : <></>}
+                    <TouchableOpacity onPress={() => setpickupOpen(true)}>
+                        <View style={styles.dateView}>
+                            <Text style={styles.dayname}>  {pickupdate}</Text>
+                            <Image source={dateIconImg} style={styles.iconStyle} />
+                        </View>
+                    </TouchableOpacity>
+                    {openpickup && (
+                        Platform.OS === 'android' ? (
+                            <RNDateTimePicker
+                                mode="date"
+                                display='spinner'
+                                value={selectedpickup}
+                                textColor={'#000'}
+                                minimumDate={MIN_DATE}
+                                //maximumDate={MAX_DATE}
+                                themeVariant="light"
+                                onChange={(event, selectedDate) => handleAndroidChange(event, selectedDate)}
+                            />) : (
+                            <View style={styles.iosPickerContainer}>
+                                <RNDateTimePicker
+                                    mode="date"
+                                    display="spinner" // Spinner for iOS
+                                    value={selectedpickup}
+                                    textColor={'#000'}
+                                    minimumDate={MIN_DATE}
+                                    //maximumDate={MAX_DATE}
+                                    onChange={(event, selectedDate) => handleIOSChange(event, selectedDate)}
+                                />
+                                <TouchableOpacity onPress={() => setpickupOpen(false)} style={styles.doneButton}>
+                                    <Text style={styles.doneText}>Done</Text>
+                                </TouchableOpacity>
+                            </View>
+                        )
+                    )}
+                    {/* Pickup Time */}
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text style={styles.header}>Pick Up Time</Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {pickupTimeError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupTimeError}</Text> : <></>}
+                    <TouchableOpacity onPress={() => setOpenPickupTime(true)}>
+                        <View style={styles.dateView}>
+                            <Text style={styles.dayname}>  {pickupTime}</Text>
+                            <Image source={dateIconImg} style={styles.iconStyle} />
+                        </View>
+                    </TouchableOpacity>
+                    {openPickupTime && (
+                        Platform.OS === 'android' ? (
+                            <RNDateTimePicker
+                                mode="time"
+                                display='spinner'
+                                value={selectedPickupTime}
+                                textColor={'#000'}
+                                themeVariant="light"
+                                onChange={(event, selectedTime) => handleAndroidPickupTime(event, selectedTime)}
+                            />) : (
+                            <View style={styles.iosPickerContainer}>
+                                <RNDateTimePicker
+                                    mode="time"
+                                    display="spinner"
+                                    value={selectedPickupTime}
+                                    textColor={'#000'}
+                                    onChange={(event, selectedTime) => handleIOSPickupTime(event, selectedTime)}
+                                />
+                                <TouchableOpacity onPress={() => setOpenPickupTime(false)} style={styles.doneButton}>
+                                    <Text style={styles.doneText}>Done</Text>
+                                </TouchableOpacity>
+                            </View>
+                        )
+                    )}
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Expected Delivery Date
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {deliverydateError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliverydateError}</Text> : <></>}
+                    <TouchableOpacity onPress={() => setdeliveryOpen(true)}>
+                        <View style={styles.dateView}>
+                            <Text style={styles.dayname}>  {deliverydate}</Text>
+                            <Image source={dateIconImg} style={styles.iconStyle} />
+                        </View>
+                    </TouchableOpacity>
+                    {opendelivery && (
+                        Platform.OS === 'android' ? (
+                            <RNDateTimePicker
+                                mode="date"
+                                display='spinner'
+                                value={selecteddelivery}
+                                textColor={'#000'}
+                                minimumDate={MIN_DATE}
+                                //maximumDate={MAX_DATE}
+                                themeVariant="light"
+                                onChange={(event, selectedDate) => handleAndroidChange2(event, selectedDate)}
+                            />) : (
+                            <View style={styles.iosPickerContainer}>
+                                <RNDateTimePicker
+                                    mode="date"
+                                    display="spinner" // Spinner for iOS
+                                    value={selecteddelivery}
+                                    textColor={'#000'}
+                                    minimumDate={MIN_DATE}
+                                    //maximumDate={MAX_DATE}
+                                    onChange={(event, selectedDate) => handleIOSChange2(event, selectedDate)}
+                                />
+                                <TouchableOpacity onPress={() => setdeliveryOpen(false)} style={styles.doneButton}>
+                                    <Text style={styles.doneText}>Done</Text>
+                                </TouchableOpacity>
+                            </View>
+                        )
+                    )}
+                    {/* Delivery Time */}
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text style={styles.header}>Delivery Time</Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {deliveryTimeError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryTimeError}</Text> : <></>}
+                    <TouchableOpacity onPress={() => setOpenDeliveryTime(true)}>
+                        <View style={styles.dateView}>
+                            <Text style={styles.dayname}>  {deliveryTime}</Text>
+                            <Image source={dateIconImg} style={styles.iconStyle} />
+                        </View>
+                    </TouchableOpacity>
+                    {openDeliveryTime && (
+                        Platform.OS === 'android' ? (
+                            <RNDateTimePicker
+                                mode="time"
+                                display='spinner'
+                                value={selectedDeliveryTime}
+                                textColor={'#000'}
+                                themeVariant="light"
+                                onChange={(event, selectedTime) => handleAndroidDeliveryTime(event, selectedTime)}
+                            />) : (
+                            <View style={styles.iosPickerContainer}>
+                                <RNDateTimePicker
+                                    mode="time"
+                                    display="spinner"
+                                    value={selectedDeliveryTime}
+                                    textColor={'#000'}
+                                    onChange={(event, selectedTime) => handleIOSDeliveryTime(event, selectedTime)}
+                                />
+                                <TouchableOpacity onPress={() => setOpenDeliveryTime(false)} style={styles.doneButton}>
+                                    <Text style={styles.doneText}>Done</Text>
+                                </TouchableOpacity>
+                            </View>
+                        )
+                    )}
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Load Cash Value
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    <View style={styles.inputView}>
+                        <InputField
+                            label={'Enter Load Cash Value'}
+                            keyboardType="numeric"
+                            value={loadcashvalue}
+                            //helperText={'Please enter lastname'}
+                            inputType={'others'}
+                            onChangeText={(text) => setLoadcashvalue(text)}
+                        />
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Load Photos
+                        </Text>
+                    </View>
+                    {/* {LoadPhotoError ? <Text style={{ color: 'red', fontFamily: 'Outfit-Regular' }}>{LoadPhotoError}</Text> : <></>} */}
+                    <View style={{ height: responsiveHeight(20), width: responsiveWidth(89), borderColor: '#E0E0E0', borderWidth: 1, borderRadius: 10, borderStyle: 'dashed', backgroundColor: '#FAFAFA', marginBottom: responsiveHeight(2) }}>
+                        <View style={{ flexDirection: 'column', alignItems: 'center', marginVertical: 40 }}>
+                            <View style={{ height: 40, width: 40, borderRadius: 40, backgroundColor: '#D9FFFF', justifyContent: 'center', alignItems: 'center' }}>
+                                <TouchableOpacity onPress={() => pickDocument('DrivingLicenseBack')}>
+                                    <Image
+                                        source={uploadImg}
+                                        style={{ height: 25, width: 25 }}
+                                    />
+                                </TouchableOpacity>
+                            </View>
+                            {!LoadPhoto ?
+                                <Text style={{ fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2), color: '#808080', }}>Upload Photo</Text>
+                                :
+                                <Text style={{ fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2), color: '#808080', paddingHorizontal: 5 }}>{LoadPhoto.name}</Text>
+                            }
+                        </View>
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
+                            Payment Term Options
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    <View style={{ marginBottom: responsiveHeight(2), marginLeft: -responsiveWidth(2.5) }}>
+                        <RadioGroup
+                            radioButtons={radioButtons2}
+                            onPress={setSelectedId2}
+                            selectedId={selectedId2}
+                            layout='row'
+                            containerStyle={{ flexWrap: 'wrap' }}
+                        />
+                    </View>
+                </View>
+
+
+            </ScrollView>
+            <View style={styles.buttonwrapper}>
+                <CustomButton label={"Request Pick Up"} buttonIcon={false} onPress={() => updateProfile()} />
+            </View>
+            {/* </KeyboardAwareScrollView> */}
+            <Modal isVisible={isModalVisible}>
+                {modalData && (
+                    <View style={styles.modalContent}>
+                        <View style={styles.modalFlexView}>
+                            <Text style={styles.modalTitle}>Load Review</Text>
+                            <TouchableOpacity onPress={() => toggleModal()}>
+                                <Image
+                                    source={crossIconImg}
+                                    style={{ height: 20, width: 20 }}
+                                />
+                            </TouchableOpacity>
+                        </View>
+                        <View
+                            style={{
+                                marginVertical: 5,
+                                borderBottomColor: '#F3F3F3',
+                                borderBottomWidth: StyleSheet.hairlineWidth + 3,
+                            }}
+                        />
+                        <View style={{ padding: 5 }}>
+                            <>
+                                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                    <Text style={styles.locationheader}>Pickup Location :</Text>
+                                    <View style={{ flexDirection: 'row' }}>
+                                        <Image
+                                            source={dateIconImg}
+                                            style={{ height: 18, width: 18, marginRight: 5 }}
+                                        />
+                                        <Text style={styles.dateText}>{modalData.pickup_date} {modalData.pickup_time}</Text>
+                                    </View>
+                                </View>
+                                <View style={{ justifyContent: 'center', }}>
+                                    <Text style={styles.nameText}>{modalData.sender_name ? modalData.sender_name : modalData.shipper_name}</Text>
+                                    <Text style={styles.iconText}>{modalData.pickup_location}</Text>
+                                </View>
+                                <View
+                                    style={{
+                                        marginVertical: 10,
+                                        borderBottomColor: '#F3F3F3',
+                                        borderBottomWidth: StyleSheet.hairlineWidth + 3,
+                                    }}
+                                />
+                            </>
+                            <>
+                                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                    <Text style={styles.locationheader}>Delivery Location :</Text>
+                                    <View style={{ flexDirection: 'row' }}>
+                                        <Image
+                                            source={dateIconImg}
+                                            style={{ height: 18, width: 18, marginRight: 5 }}
+                                        />
+                                        <Text style={styles.dateText}>{modalData.expected_delivery_date} {modalData.delivery_time}</Text>
+                                    </View>
+                                </View>
+                                <View style={{ justifyContent: 'center', }}>
+                                    <Text style={styles.nameText}>{modalData.recipient_name}</Text>
+                                    <Text style={styles.iconText}>{modalData.delivery_location}</Text>
+                                </View>
+                                <View
+                                    style={{
+                                        marginVertical: 10,
+                                        borderBottomColor: '#F3F3F3',
+                                        borderBottomWidth: StyleSheet.hairlineWidth + 3,
+                                    }}
+                                />
+                            </>
+                            <>
+                                <Text style={styles.locationheader}>Product Details</Text>
+                                <Text style={styles.productHeaderText}>Weight: <Text style={styles.productHeaderValue}>{modalData.weight} KG</Text></Text>
+                                <Text style={styles.productHeaderText}>Dimensions: <Text style={styles.productHeaderValue}>{modalData.dimension_l} Ft X {modalData.dimension_b} Ft </Text></Text>
+                                <Text style={styles.productHeaderText}>Load Cash Value: <Text style={styles.productHeaderValue}>${modalData.load_cache_value}</Text></Text>
+                            </>
+                        </View>
+                        <View style={{ marginTop: 10, marginBottom: -responsiveHeight(2) }}>
+                            <CustomButton label={"Submit Request"} buttonIcon={false} onPress={() => finalSubmit()} />
+                        </View>
+                    </View>
+                )}
+            </Modal>
+        </SafeAreaView>
+    )
+}
+
+export default AddShippingDetails
+
+const styles = StyleSheet.create({
+    Container: {
+        flex: 1,
+        backgroundColor: '#fff',
+    },
+    wrapper: {
+        padding: 20,
+        marginBottom: responsiveHeight(1)
+    },
+    textinputview: {
+        marginTop: responsiveHeight(5),
+        paddingHorizontal: 20,
+    },
+    mobileinputview: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        //marginBottom: responsiveHeight(5),
+        paddingHorizontal: 20
+    },
+    imageView: {
+        marginTop: responsiveHeight(4),
+        paddingHorizontal: 20,
+        alignSelf: 'center'
+    },
+    imageStyle: {
+        height: 90,
+        width: 90,
+        borderRadius: 40,
+        marginBottom: 10
+    },
+    plusIcon: {
+        position: 'absolute',
+        bottom: 10,
+        left: 75
+    },
+    inputView: {
+        //paddingVertical: 2
+    },
+    dropdown: {
+        height: responsiveHeight(8),
+        borderColor: 'gray',
+        borderWidth: 0.7,
+        borderRadius: 4,
+        paddingHorizontal: 8,
+        marginTop: 5
+    },
+    placeholderStyle: {
+        fontSize: responsiveFontSize(1.8),
+        color: '#808080',
+        fontFamily: 'Outfit-Medium',
+    },
+    selectedTextStyle: {
+        fontSize: responsiveFontSize(1.8),
+        color: '#808080',
+        fontFamily: 'Outfit-Medium',
+    },
+    inputSearchStyle: {
+        height: 40,
+        fontSize: responsiveFontSize(1.8),
+        color: '#808080',
+        fontFamily: 'Outfit-Medium',
+    },
+    dropdownView: {
+        marginBottom: 35,
+        paddingHorizontal: 20,
+    },
+    buttonwrapper: {
+        padding: 20,
+        // position: 'absolute',
+        // bottom: 0,
+        width: responsiveWidth(100),
+        // marginBottom: responsiveHeight(5)
+    },
+    tableHeader: {
+        color: '#444444',
+        fontFamily: 'Poppins-SemiBold',
+        fontSize: responsiveFontSize(2),
+        fontWeight: 'bold',
+        textAlign: 'left',
+    },
+    tableHeader: {
+        color: '#444444',
+        fontFamily: 'Poppins-SemiBold',
+        fontSize: responsiveFontSize(2),
+        fontWeight: 'bold',
+        textAlign: 'center',
+    },
+    header: {
+        fontFamily: 'Outfit-Medium',
+        fontSize: responsiveFontSize(2),
+        color: '#2F2F2F',
+        marginBottom: responsiveHeight(1),
+        textAlign: 'left',
+        marginTop: -5
+    },
+    textInput: {
+        height: 50,
+        color: '#808080',
+        fontFamily: 'Outfit-Medium',
+        fontSize: responsiveFontSize(1.8),
+        borderColor: '#ddd',
+        borderWidth: 1,
+        borderRadius: 8,
+        paddingHorizontal: 10,
+    },
+    listView: {
+        backgroundColor: '#fff',
+        borderColor: '#E0E0E0',
+        borderWidth: 1,
+    },
+    iconImage: {
+        width: 20,
+        height: 20,
+        marginRight: 10
+    },
+    dropdownHalf: {
+        height: responsiveHeight(7.2),
+        width: responsiveWidth(89),
+        borderColor: '#DDD',
+        borderWidth: 0.7,
+        borderRadius: 8,
+        paddingHorizontal: 8,
+        marginTop: 5,
+        marginBottom: responsiveHeight(4)
+    },
+    dateView: { height: responsiveHeight(7), width: responsiveWidth(89), borderRadius: 10, borderWidth: 1, borderColor: '#E0E0E0', marginBottom: responsiveHeight(2), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 10 },
+    iconStyle: { height: 25, width: 25, resizeMode: 'contain' },
+    dayname: {
+        fontFamily: 'Outfit-Medium',
+        fontSize: responsiveFontSize(1.8),
+        color: '#808080',
+    },
+    //modal
+    modalContent: {
+        backgroundColor: 'white',
+        padding: 20,
+        borderRadius: 10,
+        //alignItems: 'center',
+    },
+    modalTitle: {
+        fontSize: responsiveFontSize(2.5),
+        fontFamily: 'Outfit-Medium',
+        marginBottom: responsiveHeight(2),
+        color: '#1E2023'
+    },
+    modalFlexView: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+
+    },
+    locationheader: {
+        color: '#339999',
+        fontFamily: 'Outfit-Medium',
+        fontSize: responsiveFontSize(2),
+        textAlign: 'left',
+        marginBottom: 5
+    },
+    iconText: {
+        color: '#9C9C9C',
+        fontFamily: 'Outfit-Regular',
+        fontSize: responsiveFontSize(2),
+    },
+    dateText: {
+        color: '#989898',
+        fontFamily: 'Outfit-Medium',
+        fontSize: responsiveFontSize(1.7),
+    },
+    nameText: {
+        color: '#000000',
+        fontFamily: 'Outfit-Regular',
+        fontSize: responsiveFontSize(2),
+    },
+    productHeaderText: {
+        color: '#3F709E',
+        fontFamily: 'Outfit-Regular',
+        fontSize: responsiveFontSize(2),
+    },
+    productHeaderValue: {
+        color: '#949494',
+        fontFamily: 'Outfit-Regular',
+        fontSize: responsiveFontSize(2),
+    },
+    doneButton: {
+        marginTop: 10,
+        padding: 10,
+        backgroundColor: '#EEF8FF',
+        borderRadius: 5,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: responsiveHeight(5)
+    },
+    doneText: {
+        color: '#000',
+        fontWeight: 'bold',
+    },
+});
