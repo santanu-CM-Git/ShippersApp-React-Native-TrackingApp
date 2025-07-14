@@ -4,7 +4,8 @@ import CheckBox from '@react-native-community/checkbox'
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
 import { Dropdown } from 'react-native-element-dropdown';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
-import DocumentPicker from '@react-native-documents/picker';
+
+import {launchImageLibrary} from 'react-native-image-picker';
 import { TextInput, LongPressGestureHandler, State } from 'react-native-gesture-handler'
 import { crossIconImg, dateIconImg, deleteImg, editImg, mappinImg, phoneImg, plus, searchImg, uploadImg, userPhoto } from '../utils/Images'
 import CustomHeader from '../components/CustomHeader'
@@ -230,25 +231,40 @@ const AddShippingDetails = ({ navigation, route }) => {
 
     const pickDocument = async () => {
         try {
-            const result = await DocumentPicker.pick({
-                type: [DocumentPicker.types.images],
+            const options = {
+                mediaType: 'photo',
+                includeBase64: false,
+                maxHeight: 2000,
+                maxWidth: 2000,
+            };
+    
+            launchImageLibrary(options, (response) => {
+                if (response.didCancel) {
+                    console.log('Document picker was cancelled');
+                    return;
+                }
+                
+                if (response.errorMessage) {
+                    console.error('Error picking document', response.errorMessage);
+                    return;
+                }
+    
+                if (response.assets && response.assets.length > 0) {
+                    const pickedImage = response.assets[0];
+                    
+                    //console.log('URI: ', pickedImage.uri);
+                    //console.log('Type: ', pickedImage.type);
+                    //console.log('Name: ', pickedImage.fileName);
+                    //console.log('Size: ', pickedImage.fileSize);
+    
+                    setPickedDocument(pickedImage);
+                    setLoadPhoto(pickedImage);
+                    //await fileUpload(pickedImage.uri)
+                }
             });
-
-            //console.log('URI: ', result[0].uri);
-            //console.log('Type: ', result[0].type);
-            //console.log('Name: ', result[0].name);
-            //console.log('Size: ', result[0].size);
-
-            setPickedDocument(result[0]);
-            setLoadPhoto(result[0])
-            //await fileUpload(result[0].uri)
+    
         } catch (err) {
-            if (DocumentPicker.isCancel(err)) {
-                // User cancelled the document picker
-                console.log('Document picker was cancelled');
-            } else {
-                console.error('Error picking document', err);
-            }
+            console.error('Error picking document', err);
         }
     };
 

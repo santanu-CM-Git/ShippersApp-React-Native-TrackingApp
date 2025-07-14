@@ -15,7 +15,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Entypo';
 import Modal from "react-native-modal";
 import ImagePicker from 'react-native-image-crop-picker';
-import DocumentPicker from '@react-native-documents/picker';
+
+import {launchImageLibrary} from 'react-native-image-picker';
 import SignatureScreen from "react-native-signature-canvas";
 import StarRating from 'react-native-star-rating-widget';
 import InputField from '../components/InputField';
@@ -119,25 +120,39 @@ const ItemVerifiedScreen = ({ navigation, route }) => {
 
     const pickDocument = async () => {
         try {
-            const result = await DocumentPicker.pick({
-                type: [DocumentPicker.types.allFiles],
+            const options = {
+                mediaType: 'photo',
+                includeBase64: false,
+                maxHeight: 2000,
+                maxWidth: 2000,
+            };
+    
+            launchImageLibrary(options, (response) => {
+                if (response.didCancel) {
+                    console.log('Document picker was cancelled');
+                    return;
+                }
+                
+                if (response.errorMessage) {
+                    console.error('Error picking document', response.errorMessage);
+                    return;
+                }
+    
+                if (response.assets && response.assets.length > 0) {
+                    const pickedImage = response.assets[0];
+                    
+                    //console.log('URI: ', pickedImage.uri);
+                    //console.log('Type: ', pickedImage.type);
+                    //console.log('Name: ', pickedImage.fileName);
+                    //console.log('Size: ', pickedImage.fileSize);
+    
+                    setPickedDocs(pickedImage);
+                    setPickedDocsError('')
+                }
             });
-
-            console.log('URI: ', result[0].uri);
-            console.log('Type: ', result[0].type);
-            console.log('Name: ', result[0].name);
-            console.log('Size: ', result[0].size);
-
-            setPickedDocs(result[0]);
-            setPickedDocsError('')
-
+    
         } catch (err) {
-            if (DocumentPicker.isCancel(err)) {
-                // User cancelled the document picker
-                console.log('Document picker was cancelled');
-            } else {
-                console.error('Error picking document', err);
-            }
+            console.error('Error picking document', err);
         }
     };
 

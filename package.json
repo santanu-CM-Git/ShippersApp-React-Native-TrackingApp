@@ -75,6 +75,7 @@
     "react-native-google-maps-directions": "^2.1.1",
     "react-native-google-places-autocomplete": "^2.5.7",
     "react-native-image-crop-picker": "^0.50.1",
+    "react-native-image-picker": "^8.2.1",
     "react-native-keep-awake": "^4.0.0",
     "react-native-keyboard-aware-scroll-view": "^0.9.5",
     "react-native-linear-gradient": "^2.8.3",
