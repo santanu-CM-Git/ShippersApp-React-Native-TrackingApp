@@ -251,7 +251,7 @@ const AddShippingDetails = ({ navigation, route }) => {
     
                 if (response.assets && response.assets.length > 0) {
                     const pickedImage = response.assets[0];
-                    
+                    console.log(pickedImage)
                     //console.log('URI: ', pickedImage.uri);
                     //console.log('Type: ', pickedImage.type);
                     //console.log('Name: ', pickedImage.fileName);
@@ -1128,7 +1128,7 @@ const AddShippingDetails = ({ navigation, route }) => {
                             {!LoadPhoto ?
                                 <Text style={{ fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2), color: '#808080', }}>Upload Photo</Text>
                                 :
-                                <Text style={{ fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2), color: '#808080', paddingHorizontal: 5 }}>{LoadPhoto.name}</Text>
+                                <Text style={{ fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2), color: '#808080', paddingHorizontal: 5 }}>{LoadPhoto.fileName}</Text>
                             }
                         </View>
                     </View>
