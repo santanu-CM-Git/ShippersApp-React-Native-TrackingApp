@@ -724,11 +724,11 @@ const AddShippingDetails = ({ navigation, route }) => {
                                 autoCorrect: false,
                                 autoCapitalize: 'none',
                                 placeholderTextColor: '#999999',
-                                onFocus: () => console.log('Input focused'),
-                                onBlur: () => {
-                                    console.log('Input blurred');
-                                    autocompleteRef.current?.focus(); // Refocus input to prevent hiding results
-                                },
+                                // onFocus: () => console.log('Input focused'),
+                                // onBlur: () => {
+                                //     console.log('Input blurred');
+                                //     autocompleteRef.current?.focus(); // Refocus input to prevent hiding results
+                                // },
                             }}
                         />
 
@@ -770,9 +770,9 @@ const AddShippingDetails = ({ navigation, route }) => {
                                 console.log('Place data:', data);
                                 console.log('Place details:', details);
                                 setLocationdelivery(details?.formatted_address);
-                                setLocationdeliveryLat(details?.geometry?.location?.lat)
+                                setLocationdeliveryLat(details?.geometry?.location?.lat) 
                                 setLocationdeliveryLong(details?.geometry?.location?.lng)
-                                setLocationdeliveryError('')
+                                setLocationdeliveryError('') 
                             }}
                             onFail={error => console.log(error)}
                             onNotFound={() => console.log('no results')}
@@ -795,11 +795,11 @@ const AddShippingDetails = ({ navigation, route }) => {
                                 autoCorrect: false,
                                 autoCapitalize: 'none',
                                 placeholderTextColor: '#999999',
-                                onFocus: () => console.log('Input focused'),
-                                onBlur: () => {
-                                    console.log('Input blurred');
-                                    autocompleteRef.current?.focus(); // Refocus input to prevent hiding results
-                                },
+                                // onFocus: () => console.log('Input focused'),
+                                // onBlur: () => {
+                                //     console.log('Input blurred');
+                                //     autocompleteRef.current?.focus(); // Refocus input to prevent hiding results
+                                // },
                             }}
                         />
 

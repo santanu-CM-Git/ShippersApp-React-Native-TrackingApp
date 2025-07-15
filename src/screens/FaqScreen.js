@@ -51,6 +51,8 @@ export default function FaqScreen({ navigation }) {
 
     const fetchTerms = () => {
         AsyncStorage.getItem('userToken', (err, usertoken) => {
+            console.log(`${API_URL}/api/driver/get-help-support`);
+            
             axios.get(`${API_URL}/api/driver/get-help-support`,
                 {
                     headers: {

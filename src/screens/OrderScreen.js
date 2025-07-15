@@ -642,7 +642,7 @@ const Completed = () => {
                   disabled={false}
                   maxStars={5}
                   rating={starCount}
-                  selectedStar={(rating) => setStarCount(rating)}
+                  onChange={(rating) => setStarCount(rating)}
                   fullStarColor={'#FFCB45'}
                   starSize={40}
                 />
@@ -705,8 +705,8 @@ const OrderScreen = ({ navigation, route }) => {
     <TabBar
       {...props}
       indicatorStyle={{ backgroundColor: '#339999', marginHorizontal: responsiveWidth(2), width: 85, }}
-      style={{ backgroundColor: '#FFFFFF', }}
-      labelStyle={{ textTransform: 'capitalize', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(1.6) }}
+      style={{ backgroundColor: '#FFFFFF' }}
+      labelStyle={{ textTransform: 'capitalize', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(1.4) }}
       activeColor='#339999'
       inactiveColor='#9FA4A8'
     />

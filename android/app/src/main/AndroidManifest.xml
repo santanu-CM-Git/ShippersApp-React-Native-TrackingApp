@@ -31,6 +31,6 @@
       </activity>
        <meta-data
         android:name="com.google.android.geo.API_KEY"
-        android:value="AIzaSyC_V8vbLdbbVG1srvgzbESw9fdrIqdymR4"/>
+        android:value="AIzaSyAu5zwU8CIZ4lOO-eomj0tj0OHO8tm_9mk"/>
     </application>
 </manifest>

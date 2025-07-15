@@ -95,6 +95,12 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+         release {
+            storeFile file('shipperapp.keystore')
+            storePassword 'shipperappcm'
+            keyAlias 'shipper_alias'
+            keyPassword 'shipperappcm'
+        }
     }
     buildTypes {
         debug {

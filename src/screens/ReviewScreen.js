@@ -157,9 +157,9 @@ export default function ReviewScreen({ navigation }) {
                                     disabled={true}
                                     maxStars={5}
                                     rating={starCount}
-                                    selectedStar={(rating) => setStarCount(rating)}
+                                    onChange={(rating) => setStarCount(rating)}
                                     fullStarColor={'#FFCB45'}
-                                    starSize={20}
+                                    starSize={15}
                                 />
                                 <Text style={{ color: '#339999', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2), }}>Rating</Text>
                             </ProgressCircle>

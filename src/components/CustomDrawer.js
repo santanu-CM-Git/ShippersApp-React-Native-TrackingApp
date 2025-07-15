@@ -70,8 +70,10 @@ const CustomDrawer = props => {
     <View style={{ flex: 1 }}>
       <DrawerContentScrollView
         {...props}
-        contentContainerStyle={{ backgroundColor: '#339999' }}>
-        <View style={{ backgroundColor: '#339999', padding: 15, height: responsiveHeight(20), justifyContent: 'center' }}>
+        contentContainerStyle={{ backgroundColor: '#ffffff' }}>
+        <View style={{ backgroundColor: '#339999', padding: 15,  height: responsiveHeight(21),
+    width:responsiveWidth(100), justifyContent: 'center', marginTop: -responsiveHeight(2),
+    marginLeft: -responsiveWidth(3) }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {userInfo?.picture_url ?
               <Image
