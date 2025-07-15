@@ -9,14 +9,14 @@ import OfflineNotice from './src/utils/OfflineNotice'
 import Toast from 'react-native-toast-message';
 import messaging from '@react-native-firebase/messaging';
 import { PERMISSIONS, request } from 'react-native-permissions';
-// import SplashScreen from 'react-native-splash-screen';
+import SplashScreen from 'react-native-splash-screen';
 import { requestPermissions, setupNotificationHandlers } from './src/utils/NotificationService';
 import { navigate } from './src/navigation/NavigationService';
 
 function App() {
   useEffect(() => {
     setTimeout(() => {
-      // SplashScreen.hide();
+      SplashScreen.hide();
     }, 3000);
   }, []);
 

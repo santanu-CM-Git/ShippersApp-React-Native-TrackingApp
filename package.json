@@ -101,6 +101,7 @@
     "react-native-signature-canvas": "^5.0.1",
     "react-native-snap-carousel": "^3.9.1",
     "react-native-sound": "^0.11.2",
+    "react-native-splash-screen": "^3.3.0",
     "react-native-star-rating-widget": "^1.9.2",
     "react-native-svg": "^15.12.0",
     "react-native-svg-transformer": "^1.5.1",
