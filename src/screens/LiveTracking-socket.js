@@ -8,13 +8,15 @@ import Loader from '../utils/Loader';
 import { locationPermission, getCurrentLocation } from '../helper/helperFunction';
 import CustomHeader from '../components/CustomHeader';
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions';
+import { useNavigation } from '@react-navigation/native';
 
 const screen = Dimensions.get('window');
 const ASPECT_RATIO = screen.width / screen.height;
 const LATITUDE_DELTA = 0.04;
 const LONGITUDE_DELTA = LATITUDE_DELTA * ASPECT_RATIO;
 
-const LiveTracking = ({ navigation, route }) => {
+const LiveTracking = ({ route }) => {
+    const navigation = useNavigation();
     const mapRef = useRef()
     const markerRef = useRef()
     const socketRef = useRef(null);

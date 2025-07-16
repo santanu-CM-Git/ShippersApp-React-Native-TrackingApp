@@ -27,8 +27,8 @@ import GetLocation from 'react-native-get-location'
 import haversine from 'haversine-distance';
 const RADIUS_OF_EARTH = 6378;
 
-const DriverLocation = ({ navigation, route }) => {
-
+const DriverLocation = ({ route }) => {
+  const navigation = useNavigation();
   const [markers, setMarkers] = useState([]);
   const [coordinates, setCoordinates] = useState([]);
   const [currentLat, setCurrentLat] = useState('')

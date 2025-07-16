@@ -23,8 +23,10 @@ import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplet
 import RNDateTimePicker from '@react-native-community/datetimepicker'
 import moment from "moment"
 import Modal from "react-native-modal";
+import { useNavigation } from '@react-navigation/native';
 
-const AddShippingDetails = ({ navigation, route }) => {
+const AddShippingDetails = ({ route }) => {
+    const navigation = useNavigation();
     const autocompleteRef = useRef(null);
 
     const { userInfo } = useContext(AuthContext);

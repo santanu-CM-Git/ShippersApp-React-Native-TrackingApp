@@ -18,10 +18,11 @@ import { API_URL } from '@env'
 import axios from 'axios';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Toast from 'react-native-toast-message';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 
-const ProfileScreen = ({ navigation, route }) => {
+const ProfileScreen = ({ route }) => {
+  const navigation = useNavigation();
   const { userInfo } = useContext(AuthContext);
   const [value, setValue] = useState(null);
   const [isFocus, setIsFocus] = useState(false);
