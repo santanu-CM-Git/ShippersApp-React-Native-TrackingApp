@@ -73,7 +73,7 @@ export default function AllAvailableDriver({ }) {
         AsyncStorage.getItem('userToken', (err, usertoken) => {
             console.log(usertoken);
 
-            axios.get(`${API_URL}/api/driver/list-shipment-rates`, {
+            axios.get(`${API_URL}/api/driver/driver-list`, {
                 headers: {
                     "Authorization": 'Bearer ' + usertoken,
                     "Content-Type": 'application/json'
@@ -84,10 +84,7 @@ export default function AllAvailableDriver({ }) {
                     if (res.data.response.status.code === 200) {
                         setIsLoading(false)
                         setRefreshing(false);
-                        const records_rate_avg = res.data.response.records.shipment_rate_avg;
-                        setStarCount(records_rate_avg)
-                        const records_rate_list = res.data.response.records.shipment_rate_list;
-                        setData(records_rate_list)
+                        setData(res.data.response.records)
                     } else {
                         setIsLoading(false)
                         setRefreshing(false);
@@ -132,26 +129,37 @@ export default function AllAvailableDriver({ }) {
         <View style={styles.table} key={index}>
             <View style={styles.tableRow1}>
                 <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ color: '#339999', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>Shipping ID : </Text>
-                    <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.shiper_profile.shipping_id}</Text>
+                    <Text style={{ color: '#339999', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.name} </Text>
                 </View>
-                <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(1.7) }}>Date: {moment(item?.created_at).format('YYYY-MM-DD')}</Text>
             </View>
             <View style={styles.tableRow3}>
                 <View style={{ padding: 10 }}>
                     <View>
                         <View>
                             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <Text style={{ color: '#339999', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>Review</Text>
+                                <Text style={{ color: '#339999', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>Rating</Text>
                                 <StarRating
                                     disabled={true}
                                     maxStars={5}
-                                    rating={item.rate}
+                                    rating={4}
                                     starSize={20}
                                     fullStarColor={'#FFCB45'}
                                 />
                             </View>
-                            <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item.review}</Text>
+                            {/* <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.review}</Text> */}
+                        </View>
+                    </View>
+                </View>
+            </View>
+            <View style={styles.tableRow3}>
+                <View style={{ padding: 10 }}>
+                    <View>
+                        <View>
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Text style={{ color: '#339999', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>Last Location</Text>
+                                <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.last_location}</Text>
+                            </View>
+                            {/* <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.review}</Text> */}
                         </View>
                     </View>
                 </View>
