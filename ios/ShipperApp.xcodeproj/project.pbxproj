@@ -12,9 +12,15 @@
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		4435C8EC54094062BC44A1EC /* Inter-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E9A98C616E3C42C88B2D0187 /* Inter-Bold.ttf */; };
-		628062CDA5694F1D91AA17EB /* Outfit-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 62C4AAD8E84C488FB74A0B5E /* Outfit-Black.ttf */; };
-		E3EC7AD55E8B47BB8597E3DB /* Outfit-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 57F1D249584F4E6AB98A9DF2 /* Outfit-Regular.ttf */; };
-		1D344A5FCCE44DFBADD06FA9 /* Outfit-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0A06E2A0BEA141199AC84162 /* Outfit-Thin.ttf */; };
+		D59321CE813C4C068A631FC3 /* Outfit-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 13F0636F054F48C0A54D6936 /* Outfit-Black.ttf */; };
+		4AF7CA1FF118435190D7C18D /* Outfit-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 55DF23A0E9374A61A352990B /* Outfit-Bold.ttf */; };
+		5CBC1510E408428699FFC6A8 /* Outfit-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AC6A8163F963407DACE6DA5B /* Outfit-ExtraBold.ttf */; };
+		EC78060788C84C5CA02A9A35 /* Outfit-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 768CD05B040E42ABBE669752 /* Outfit-ExtraLight.ttf */; };
+		FE15B7F7FEA44FDCBCFBFFFE /* Outfit-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B82BEFFBF13F4695B253FFF5 /* Outfit-Light.ttf */; };
+		E57C879BC99E4FACB73BAB05 /* Outfit-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D740EF168AF64653AF98F97E /* Outfit-Medium.ttf */; };
+		6535EC6FA8B84297BC48A558 /* Outfit-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A649BF57B93F4FFEA597906A /* Outfit-Regular.ttf */; };
+		4982C9262E2B48ECACD35E18 /* Outfit-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D2C8FF94C03B443491CE5C9A /* Outfit-SemiBold.ttf */; };
+		691B0E6219194C18B9827055 /* Outfit-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0C9F16AD93BA46B5A35E39F2 /* Outfit-Thin.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -40,9 +46,15 @@
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = "ShipperApp/LaunchScreen.storyboard"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		E9A98C616E3C42C88B2D0187 /* Inter-Bold.ttf */ = {isa = PBXFileReference; name = "Inter-Bold.ttf"; path = "../src/assets/fonts/Inter-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		62C4AAD8E84C488FB74A0B5E /* Outfit-Black.ttf */ = {isa = PBXFileReference; name = "Outfit-Black.ttf"; path = "../src/assets/fonts/Outfit-Black.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		57F1D249584F4E6AB98A9DF2 /* Outfit-Regular.ttf */ = {isa = PBXFileReference; name = "Outfit-Regular.ttf"; path = "../src/assets/fonts/Outfit-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		0A06E2A0BEA141199AC84162 /* Outfit-Thin.ttf */ = {isa = PBXFileReference; name = "Outfit-Thin.ttf"; path = "../src/assets/fonts/Outfit-Thin.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		13F0636F054F48C0A54D6936 /* Outfit-Black.ttf */ = {isa = PBXFileReference; name = "Outfit-Black.ttf"; path = "../src/assets/fonts/Outfit-Black.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		55DF23A0E9374A61A352990B /* Outfit-Bold.ttf */ = {isa = PBXFileReference; name = "Outfit-Bold.ttf"; path = "../src/assets/fonts/Outfit-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		AC6A8163F963407DACE6DA5B /* Outfit-ExtraBold.ttf */ = {isa = PBXFileReference; name = "Outfit-ExtraBold.ttf"; path = "../src/assets/fonts/Outfit-ExtraBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		768CD05B040E42ABBE669752 /* Outfit-ExtraLight.ttf */ = {isa = PBXFileReference; name = "Outfit-ExtraLight.ttf"; path = "../src/assets/fonts/Outfit-ExtraLight.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		B82BEFFBF13F4695B253FFF5 /* Outfit-Light.ttf */ = {isa = PBXFileReference; name = "Outfit-Light.ttf"; path = "../src/assets/fonts/Outfit-Light.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		D740EF168AF64653AF98F97E /* Outfit-Medium.ttf */ = {isa = PBXFileReference; name = "Outfit-Medium.ttf"; path = "../src/assets/fonts/Outfit-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		A649BF57B93F4FFEA597906A /* Outfit-Regular.ttf */ = {isa = PBXFileReference; name = "Outfit-Regular.ttf"; path = "../src/assets/fonts/Outfit-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		D2C8FF94C03B443491CE5C9A /* Outfit-SemiBold.ttf */ = {isa = PBXFileReference; name = "Outfit-SemiBold.ttf"; path = "../src/assets/fonts/Outfit-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		0C9F16AD93BA46B5A35E39F2 /* Outfit-Thin.ttf */ = {isa = PBXFileReference; name = "Outfit-Thin.ttf"; path = "../src/assets/fonts/Outfit-Thin.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -129,9 +141,15 @@
 			isa = "PBXGroup";
 			children = (
 				E9A98C616E3C42C88B2D0187 /* Inter-Bold.ttf */,
-				62C4AAD8E84C488FB74A0B5E /* Outfit-Black.ttf */,
-				57F1D249584F4E6AB98A9DF2 /* Outfit-Regular.ttf */,
-				0A06E2A0BEA141199AC84162 /* Outfit-Thin.ttf */,
+				13F0636F054F48C0A54D6936 /* Outfit-Black.ttf */,
+				55DF23A0E9374A61A352990B /* Outfit-Bold.ttf */,
+				AC6A8163F963407DACE6DA5B /* Outfit-ExtraBold.ttf */,
+				768CD05B040E42ABBE669752 /* Outfit-ExtraLight.ttf */,
+				B82BEFFBF13F4695B253FFF5 /* Outfit-Light.ttf */,
+				D740EF168AF64653AF98F97E /* Outfit-Medium.ttf */,
+				A649BF57B93F4FFEA597906A /* Outfit-Regular.ttf */,
+				D2C8FF94C03B443491CE5C9A /* Outfit-SemiBold.ttf */,
+				0C9F16AD93BA46B5A35E39F2 /* Outfit-Thin.ttf */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -207,9 +225,15 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				4435C8EC54094062BC44A1EC /* Inter-Bold.ttf in Resources */,
-				628062CDA5694F1D91AA17EB /* Outfit-Black.ttf in Resources */,
-				E3EC7AD55E8B47BB8597E3DB /* Outfit-Regular.ttf in Resources */,
-				1D344A5FCCE44DFBADD06FA9 /* Outfit-Thin.ttf in Resources */,
+				D59321CE813C4C068A631FC3 /* Outfit-Black.ttf in Resources */,
+				4AF7CA1FF118435190D7C18D /* Outfit-Bold.ttf in Resources */,
+				5CBC1510E408428699FFC6A8 /* Outfit-ExtraBold.ttf in Resources */,
+				EC78060788C84C5CA02A9A35 /* Outfit-ExtraLight.ttf in Resources */,
+				FE15B7F7FEA44FDCBCFBFFFE /* Outfit-Light.ttf in Resources */,
+				E57C879BC99E4FACB73BAB05 /* Outfit-Medium.ttf in Resources */,
+				6535EC6FA8B84297BC48A558 /* Outfit-Regular.ttf in Resources */,
+				4982C9262E2B48ECACD35E18 /* Outfit-SemiBold.ttf in Resources */,
+				691B0E6219194C18B9827055 /* Outfit-Thin.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
