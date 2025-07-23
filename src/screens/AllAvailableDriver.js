@@ -141,7 +141,7 @@ export default function AllAvailableDriver({ }) {
                                 <StarRating
                                     disabled={true}
                                     maxStars={5}
-                                    rating={4}
+                                    rating={item?.rating||4}
                                     starSize={20}
                                     fullStarColor={'#FFCB45'}
                                 />
@@ -151,7 +151,7 @@ export default function AllAvailableDriver({ }) {
                     </View>
                 </View>
             </View>
-            <View style={styles.tableRow3}>
+            {/* <View style={styles.tableRow3}>
                 <View style={{ padding: 10 }}>
                     <View>
                         <View>
@@ -159,11 +159,10 @@ export default function AllAvailableDriver({ }) {
                                 <Text style={{ color: '#339999', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>Last Location</Text>
                                 <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.last_location}</Text>
                             </View>
-                            {/* <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.review}</Text> */}
                         </View>
                     </View>
                 </View>
-            </View>
+            </View> */}
         </View>
     );
 
