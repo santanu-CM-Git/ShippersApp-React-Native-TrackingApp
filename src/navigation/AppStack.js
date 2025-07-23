@@ -19,6 +19,7 @@ import Report from '../screens/Report';
 import DriverLocation from '../screens/DriverLocation';
 import ScheduledPickUp from '../screens/ScheduledPickUp';
 import OrderScreen from '../screens/OrderScreen';
+import AllAvailableDriver from '../screens/AllAvailableDriver';
 
 const Drawer = createDrawerNavigator();
 
@@ -80,6 +81,16 @@ const AuthStack = () => {
           drawerIcon: ({ color }) => (
             // <Ionicons name="settings-outline" size={22} color={color} />
             <Image source={completedOrderImg} style={{ width: 25, height: 25 }} color={color} />
+          ),
+        }}
+      />
+       <Drawer.Screen
+        name="All Available Driver"
+        component={AllAvailableDriver}
+        options={{
+          drawerIcon: ({ color }) => (
+            // <Ionicons name="settings-outline" size={22} color={color} />
+            <Image source={driverFillImg} style={{ width: 25, height: 25 }} color={color} />
           ),
         }}
       />
