@@ -129,7 +129,7 @@ export default function AllAvailableDriver({ }) {
         <View style={styles.table} key={index}>
             <View style={styles.tableRow1}>
                 <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ color: '#339999', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.name} </Text>
+                    <Text style={{ color: '#339999', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.driver?.name} </Text>
                 </View>
             </View>
             <View style={styles.tableRow3}>
@@ -141,28 +141,28 @@ export default function AllAvailableDriver({ }) {
                                 <StarRating
                                     disabled={true}
                                     maxStars={5}
-                                    rating={item?.rating||4}
+                                    rating={item?.driver?.rating||4}
                                     starSize={20}
                                     fullStarColor={'#FFCB45'}
                                 />
                             </View>
                             {/* <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.review}</Text> */}
                         </View>
-                    </View>
+                    </View> 
                 </View>
             </View>
-            {/* <View style={styles.tableRow3}>
+            <View style={styles.tableRow3}>
                 <View style={{ padding: 10 }}>
                     <View>
                         <View>
                             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <Text style={{ color: '#339999', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>Last Location</Text>
-                                <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.last_location}</Text>
+                               
+                                <Text style={{ color: '#949494', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(2) }}>{item?.address}</Text>
                             </View>
                         </View>
                     </View>
                 </View>
-            </View> */}
+            </View>
         </View>
     );
 
