@@ -141,7 +141,7 @@ export default function AllAvailableDriver({ }) {
                                 <StarRating
                                     disabled={true}
                                     maxStars={5}
-                                    rating={item?.driver?.rating||4}
+                                    rating={item?.rating||4}
                                     starSize={20}
                                     fullStarColor={'#FFCB45'}
                                 />
