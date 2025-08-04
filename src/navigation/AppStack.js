@@ -85,7 +85,7 @@ const AuthStack = () => {
         }}
       />
        <Drawer.Screen
-        name="All Available Driver"
+        name="Available Drivers"
         component={AllAvailableDriver}
         options={{
           drawerIcon: ({ color }) => (
