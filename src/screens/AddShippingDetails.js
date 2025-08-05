@@ -1228,7 +1228,7 @@ const AddShippingDetails = ({ route }) => {
                                 <Text style={styles.locationheader}>Product Details</Text>
                                 <Text style={styles.productHeaderText}>Weight: <Text style={styles.productHeaderValue}>{modalData.weight} KG</Text></Text>
                                 <Text style={styles.productHeaderText}>Dimensions: <Text style={styles.productHeaderValue}>{modalData.dimension_l} Ft X {modalData.dimension_b} Ft </Text></Text>
-                                <Text style={styles.productHeaderText}>Load Cash Value: <Text style={styles.productHeaderValue}>${modalData.load_cache_value}</Text></Text>
+                                <Text style={styles.productHeaderText}>Load Cash Value: <Text style={styles.productHeaderValue}>₵{modalData.load_cache_value}</Text></Text>
                             </>
                         </View>
                         <View style={{ marginTop: 10, marginBottom: -responsiveHeight(2) }}>

@@ -221,7 +221,7 @@ const ScheduledPickUp = ({ route }) => {
                             <Text style={styles.locationheader}>Product Details</Text>
                             <Text style={styles.productHeaderText}>Weight: <Text style={styles.productHeaderValue}>{allShipmentList?.product_details?.weight} KG</Text></Text>
                             <Text style={styles.productHeaderText}>Dimensions: <Text style={styles.productHeaderValue}>{allShipmentList?.product_details?.dimension_h} Cm X {allShipmentList?.product_details?.dimension_b} Cm X {allShipmentList?.product_details?.dimension_l} Cm</Text></Text>
-                            <Text style={styles.productHeaderText}>Load Cash Value: <Text style={styles.productHeaderValue}>${allShipmentList?.other?.load_cache_value}</Text></Text>
+                            <Text style={styles.productHeaderText}>Load Cash Value: <Text style={styles.productHeaderValue}>₵{allShipmentList?.other?.load_cache_value}</Text></Text>
                             <View
                                 style={{
                                     marginVertical: 10,
@@ -287,7 +287,7 @@ const ScheduledPickUp = ({ route }) => {
                     </View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                         <Text style={styles.costText}>Total Cost</Text>
-                        <Text style={styles.costValue}>${allShipmentList?.other.total_amount}</Text>
+                        <Text style={styles.costValue}>₵{allShipmentList?.other.total_amount}</Text>
                     </View>
                     <View
                         style={{
@@ -302,7 +302,7 @@ const ScheduledPickUp = ({ route }) => {
                             <View style={styles.itemTagView}>
                                 <Text style={styles.itemTagText}>Paid</Text>
                             </View>
-                            <Text style={styles.costValue}>${allShipmentList?.other.first_amount}</Text>
+                            <Text style={styles.costValue}>₵{allShipmentList?.other.first_amount}</Text>
                         </View>
                     </View>
                     <View
@@ -338,7 +338,7 @@ const ScheduledPickUp = ({ route }) => {
                     />
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                         <Text style={styles.costText}>Final payment (70%):</Text>
-                        <Text style={styles.costValue}>${allShipmentList?.other.second_amount}</Text>
+                        <Text style={styles.costValue}>₵{allShipmentList?.other.second_amount}</Text>
                     </View>
 
                 </View>

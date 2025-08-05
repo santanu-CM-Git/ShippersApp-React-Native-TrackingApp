@@ -254,7 +254,7 @@ const LoadStatus = ({ route }) => {
                             <Text style={styles.locationheader}>Product Details</Text>
                             <Text style={styles.productHeaderText}>Weight: <Text style={styles.productHeaderValue}>{allShipmentList?.product_details?.weight} KG</Text></Text>
                             <Text style={styles.productHeaderText}>Dimensions: <Text style={styles.productHeaderValue}>{allShipmentList?.product_details?.dimension_l} Cm X {allShipmentList?.product_details?.dimension_b} Cm X {allShipmentList?.product_details?.dimension_h} Cm</Text></Text>
-                            <Text style={styles.productHeaderText}>Load Cash Value: <Text style={styles.productHeaderValue}>${allShipmentList?.other?.load_cache_value}</Text></Text>
+                            <Text style={styles.productHeaderText}>Load Cash Value: <Text style={styles.productHeaderValue}>₵{allShipmentList?.other?.load_cache_value}</Text></Text>
                         </>
                     </View>
 
@@ -270,7 +270,7 @@ const LoadStatus = ({ route }) => {
                     <Text style={styles.shippingViewHeader2}>1. Pay 70% of total cost of shipment</Text>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                         <Text style={styles.costText}>Total Cost</Text>
-                        <Text style={styles.costValue}>${allShipmentList?.other?.total_amount}</Text>
+                        <Text style={styles.costValue}>₵{allShipmentList?.other?.total_amount}</Text>
                     </View>
                     <View
                         style={{
@@ -282,7 +282,7 @@ const LoadStatus = ({ route }) => {
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                         <Text style={styles.costText}>Initial payment (30%):</Text>
                         <View style={{ flexDirection: 'row' }}>
-                            <Text style={styles.costValue}>${allShipmentList?.other?.first_amount}</Text>
+                            <Text style={styles.costValue}>₵{allShipmentList?.other?.first_amount}</Text>
                         </View>
                     </View>
                     <View

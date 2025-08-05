@@ -291,13 +291,13 @@ const NewOrderScreen = () => {
                                 {item.order_item.map((orderitem, index) => (
                                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
                                         <Text style={styles.iconText}>{orderitem?.product_qty} x {orderitem?.product_name}</Text>
-                                        <Text style={styles.iconText}>${orderitem?.product_price}</Text>
+                                        <Text style={styles.iconText}>₵{orderitem?.product_price}</Text>
                                     </View>
                                 ))}
                                 <View style={{ borderBottomColor: '#949494', borderBottomWidth: StyleSheet.hairlineWidth, marginBottom: 5 }} />
                                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
                                     <Text style={styles.iconText}>Subtotal</Text>
-                                    <Text style={styles.iconText}>${item?.total_order_amount}</Text>
+                                    <Text style={styles.iconText}>₵{item?.total_order_amount}</Text>
                                 </View>
                             </View>
                             <View style={styles.tableFooterRow1}>
@@ -377,7 +377,7 @@ const NewOrderScreen = () => {
                     </View>
                     <View style={{ padding: 15, backgroundColor: '#E0E0E0', flexDirection: 'row', justifyContent: 'center' }}>
                         <Text style={styles.toptableHeader2}>Expected Earning </Text>
-                        <Text style={styles.toptableHeader3}>${getFaq[0]?.total_expected_earning} </Text>
+                        <Text style={styles.toptableHeader3}>₵{getFaq[0]?.total_expected_earning} </Text>
                     </View>
                 </View>
                 <Accordion
