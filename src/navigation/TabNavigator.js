@@ -150,6 +150,7 @@ const OrderStack = ({  }) => {
         component={MapForAllPickup}
         options={{ headerShown: false }}
       />
+     
     </Stack.Navigator>
   )
 

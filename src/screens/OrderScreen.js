@@ -209,7 +209,12 @@ const Accepted = () => {
       <View style={{ marginBottom: responsiveHeight(12) }}>
         {allAcceptedShipmentList?.length > 0 ? (
           allAcceptedShipmentList?.map((item, index) => (
-            <TouchableWithoutFeedback onPress={() => navigation.navigate('LoadStatus', { "details": item })}>
+            <TouchableWithoutFeedback onPress={() => navigation.navigate('HOME', {
+              screen: 'LoadStatus',
+              params: {
+               "details": item
+              }, 
+            })}>
               <View style={styles.table}>
                 <View style={styles.tableRow1}>
                   <View style={styles.cellmain}>
@@ -343,7 +348,12 @@ const Scheduled = () => {
       <View style={{ marginBottom: responsiveHeight(12) }}>
         {allScheduledShipmentList?.length > 0 ? (
           allScheduledShipmentList.map((item, index) => (
-            <TouchableWithoutFeedback onPress={() => navigation.navigate('ScheduledPickUp', { "details": item })}>
+            <TouchableWithoutFeedback onPress={() =>  navigation.navigate('HOME', {
+              screen: 'ScheduledPickUp',
+              params: {
+               "details": item
+              }, 
+            })}>
               <View style={styles.table}>
                 <View style={styles.tableRow1}>
                   <View style={styles.cellmain}>
