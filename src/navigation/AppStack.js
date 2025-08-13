@@ -63,7 +63,7 @@ const AuthStack = () => {
           ),
         }}
       /> */}
-      <Drawer.Screen
+      {/* <Drawer.Screen
         name="Scheduled Pick Up"
         component={ScheduledPickUp}
         options={{
@@ -72,8 +72,8 @@ const AuthStack = () => {
             <Image source={scheduleImg} style={{ width: 25, height: 25 }} color={color} />
           ),
         }}
-      />
-      <Drawer.Screen
+      /> */}
+      {/* <Drawer.Screen
         name="Completed Shipping"
         component={OrderScreen}
         initialParams={{ pageFrom: 'completedShipping' }}
@@ -83,8 +83,8 @@ const AuthStack = () => {
             <Image source={completedOrderImg} style={{ width: 25, height: 25 }} color={color} />
           ),
         }}
-      />
-       <Drawer.Screen
+      /> */}
+      <Drawer.Screen
         name="Available Drivers"
         component={AllAvailableDriver}
         options={{
