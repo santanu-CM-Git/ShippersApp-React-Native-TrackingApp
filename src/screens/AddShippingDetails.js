@@ -693,7 +693,7 @@ const AddShippingDetails = ({ route }) => {
                     {locationpickupError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{locationpickupError}</Text> : <></>}
                     <View style={[styles.inputView, { flex: 1, width: responsiveWidth(88), marginBottom: responsiveHeight(2) }]} >
                         <GooglePlacesAutocomplete
-                            placeholder="Enter Pickup Location"
+                            placeholder="Enter Pickup Location" 
                             minLength={2}
                             fetchDetails={true}
                             onPress={(data, details = null) => {
