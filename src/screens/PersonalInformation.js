@@ -162,7 +162,7 @@ const PersonalInformation = ({ route }) => {
           "ghana_card_number": ghanacardno
         }
       }
-
+console.log(`${API_URL}/api/driver/shipper-personalinformation`)
       axios.post(`${API_URL}/api/driver/shipper-personalinformation`, option, {
         headers: {
           Accept: 'application/json',
@@ -189,8 +189,8 @@ const PersonalInformation = ({ route }) => {
         .catch(e => {
           setIsLoading(false)
           console.log(`user update error ${e}`)
-          console.log(e.response.data?.response.records)
-          Alert.alert('Oops..', "Something went wrong", [
+          console.log(JSON.stringify(e.response.data?.response.records.email[0]))
+          Alert.alert('Oops..', e.response.data?.response.records.email[0] || "Something went wrong", [
             {
               text: 'Cancel',
               onPress: () => console.log('Cancel Pressed'),
