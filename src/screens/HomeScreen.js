@@ -2,7 +2,6 @@ import React, { useContext, useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
   ScrollView,
   Image,
   TextInput,
@@ -35,6 +34,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Dropdown } from 'react-native-element-dropdown';
 import messaging from '@react-native-firebase/messaging';
 import LocationServicesDialogBox from "react-native-android-location-services-dialog-box";
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const data = [
   { label: 'Today', value: '1' },

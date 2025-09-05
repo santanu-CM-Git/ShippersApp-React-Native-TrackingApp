@@ -1,5 +1,5 @@
 import React, { useState, useContext, useEffect, useMemo } from 'react'
-import { View, Text, SafeAreaView, StyleSheet, ScrollView, Dimensions, Image, TouchableOpacity, Alert, Linking, Platform } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, Dimensions, Image, TouchableOpacity, Alert, Linking, Platform } from 'react-native'
 import * as Animatable from 'react-native-animatable';
 import CustomHeader from '../components/CustomHeader'
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
@@ -22,6 +22,7 @@ import moment from 'moment';
 import StarRating from 'react-native-star-rating-widget';
 import RadioGroup from 'react-native-radio-buttons-group';
 import { Paystack } from 'react-native-paystack-webview';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const ScheduledPickUp = ({ route }) => {
     const { logout } = useContext(AuthContext);

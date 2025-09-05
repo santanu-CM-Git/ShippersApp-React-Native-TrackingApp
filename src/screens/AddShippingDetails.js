@@ -1,5 +1,5 @@
 import React, { useState, useContext, useEffect, useMemo, useRef } from 'react'
-import { View, Text, SafeAreaView, StyleSheet, ScrollView, Alert, Image, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, Alert, Image, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native'
 import CheckBox from '@react-native-community/checkbox'
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
 import { Dropdown } from 'react-native-element-dropdown';
@@ -24,6 +24,7 @@ import RNDateTimePicker from '@react-native-community/datetimepicker'
 import moment from "moment"
 import Modal from "react-native-modal";
 import { useNavigation } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const AddShippingDetails = ({ route }) => {
     const navigation = useNavigation();

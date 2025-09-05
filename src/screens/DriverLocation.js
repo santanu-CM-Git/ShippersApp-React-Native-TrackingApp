@@ -26,6 +26,7 @@ import Loader from '../utils/Loader'
 import GetLocation from 'react-native-get-location'
 import haversine from 'haversine-distance';
 const RADIUS_OF_EARTH = 6378;
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const DriverLocation = ({ route }) => {
   const navigation = useNavigation();
@@ -332,7 +333,7 @@ const DriverLocation = ({ route }) => {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <CustomHeader
         commingFrom={'Driver Locations'}
         title={'Driver Locations'}
@@ -404,7 +405,7 @@ const DriverLocation = ({ route }) => {
           />
         </>
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 

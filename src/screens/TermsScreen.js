@@ -2,7 +2,6 @@ import React, { useContext, useState, useEffect } from 'react';
 import {
     View,
     Text,
-    SafeAreaView,
     ScrollView,
     Image,
     TouchableOpacity,
@@ -35,6 +34,7 @@ import { useNavigation } from '@react-navigation/native';
 const BannerWidth = Dimensions.get('window').width;
 const ITEM_WIDTH = Math.round(BannerWidth * 0.7)
 const { height, width } = Dimensions.get('screen')
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function TermsScreen({  }) {
     const navigation = useNavigation();

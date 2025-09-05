@@ -1,5 +1,5 @@
 import React, { useState, useContext, useEffect } from 'react'
-import { View, Text, SafeAreaView, StyleSheet, ScrollView, Dimensions, Image, TouchableOpacity, Alert, Platform } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, Dimensions, Image, TouchableOpacity, Alert, Platform } from 'react-native'
 import * as Animatable from 'react-native-animatable';
 import CustomHeader from '../components/CustomHeader'
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
@@ -20,7 +20,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import Toast from 'react-native-toast-message';
 import moment from 'moment';
 import { Paystack } from 'react-native-paystack-webview';
-
+import { SafeAreaView } from 'react-native-safe-area-context';
 const LoadStatus = ({ route }) => {
     const { logout } = useContext(AuthContext);
     const [userInfo, setuserInfo] = useState([])

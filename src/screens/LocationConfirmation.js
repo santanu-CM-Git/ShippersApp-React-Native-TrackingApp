@@ -1,5 +1,5 @@
 import React, { useState, useContext, useEffect, useRef } from 'react'
-import { View, Text, SafeAreaView, StyleSheet, ScrollView, Dimensions, Image, TouchableOpacity } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, Dimensions, Image, TouchableOpacity } from 'react-native'
 import * as Animatable from 'react-native-animatable';
 import CustomHeader from '../components/CustomHeader'
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
@@ -21,6 +21,7 @@ import haversine from 'haversine-distance';
 import Toast from 'react-native-toast-message';
 import getDirections from 'react-native-google-maps-directions'
 const RADIUS_OF_EARTH = 6378;
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const LocationConfirmation = ({ route }) => {
     const navigation = useNavigation();

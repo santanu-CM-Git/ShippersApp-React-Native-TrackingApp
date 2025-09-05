@@ -13,6 +13,7 @@ import SplashScreen from 'react-native-splash-screen';
 import { requestPermissions, setupNotificationHandlers } from './src/utils/NotificationService';
 import { navigate } from './src/navigation/NavigationService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 function App() {
   const [permissionsRequested, setPermissionsRequested] = useState(false);
@@ -49,7 +50,7 @@ function App() {
     try {
       // Check if permission was already requested before
       const hasAskedBefore = await AsyncStorage.getItem('notification_permission_asked');
-      
+
       if (!hasAskedBefore) {
         // Show custom alert first
         Alert.alert(
@@ -180,7 +181,7 @@ function App() {
           provisional: false,
           sound: true,
         });
-        
+
         if (authorizationStatus === messaging.AuthorizationStatus.AUTHORIZED) {
           console.log('iOS notification permission granted');
         } else if (authorizationStatus === messaging.AuthorizationStatus.PROVISIONAL) {
@@ -221,12 +222,14 @@ function App() {
 
   return (
     <Provider store={store}>
-      <StatusBar backgroundColor="#339999" />
-      <OfflineNotice />
-      <AuthProvider>
-        <AppNav />
-      </AuthProvider>
-      <Toast />
+      <SafeAreaProvider>
+        <StatusBar backgroundColor="#339999" />
+        <OfflineNotice />
+        <AuthProvider>
+          <AppNav />
+        </AuthProvider>
+        <Toast />
+      </SafeAreaProvider>
     </Provider>
   );
 }

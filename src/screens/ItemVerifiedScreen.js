@@ -1,5 +1,5 @@
 import React, { useState, useContext, useEffect, useRef } from 'react'
-import { View, Text, SafeAreaView, StyleSheet, ScrollView, Alert, Image, TouchableOpacity } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, Alert, Image, TouchableOpacity } from 'react-native'
 import * as Animatable from 'react-native-animatable';
 import CustomHeader from '../components/CustomHeader'
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
@@ -15,7 +15,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Entypo';
 import Modal from "react-native-modal";
 import ImagePicker from 'react-native-image-crop-picker';
-
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {launchImageLibrary} from 'react-native-image-picker';
 import SignatureScreen from "react-native-signature-canvas";
 import StarRating from 'react-native-star-rating-widget';
