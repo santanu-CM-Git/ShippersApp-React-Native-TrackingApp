@@ -253,7 +253,7 @@ const LoadStatus = ({ route }) => {
                         <>
                             <Text style={styles.locationheader}>Product Details</Text>
                             <Text style={styles.productHeaderText}>Weight: <Text style={styles.productHeaderValue}>{allShipmentList?.product_details?.weight} KG</Text></Text>
-                            <Text style={styles.productHeaderText}>Dimensions: <Text style={styles.productHeaderValue}>{allShipmentList?.product_details?.dimension_l} Cm X {allShipmentList?.product_details?.dimension_b} Cm X {allShipmentList?.product_details?.dimension_h} Cm</Text></Text>
+                            <Text style={styles.productHeaderText}>Dimensions: <Text style={styles.productHeaderValue}>{allShipmentList?.product_details?.dimension_l} Cm X {allShipmentList?.product_details?.dimension_b} Cm</Text></Text>
                             <Text style={styles.productHeaderText}>Load Cash Value: <Text style={styles.productHeaderValue}>₵{allShipmentList?.other?.load_cache_value}</Text></Text>
                         </>
                     </View>
