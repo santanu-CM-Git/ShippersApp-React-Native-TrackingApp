@@ -162,8 +162,11 @@ const LiveTracking = ({ route }) => {
                     <Marker.Animated
                         ref={markerRef}
                         coordinate={coordinate}
+                        image={icBike}
+                        rotation={heading}  // Use rotation prop instead of transform
+                        style={{ transform: [{ rotate: `${heading}deg` }] }}
                     >
-                        <Image
+                        {/* <Image
                             source={icBike}
                             style={{
                                 width: 40,
@@ -171,7 +174,7 @@ const LiveTracking = ({ route }) => {
                                 transform: [{ rotate: `${heading}deg` }]
                             }}
                             resizeMode="contain"
-                        />
+                        /> */}
                     </Marker.Animated>
 
                     {Object.keys(destinationCords).length > 0 && (<Marker
