@@ -190,7 +190,7 @@ console.log(`${API_URL}/api/driver/shipper-personalinformation`)
           setIsLoading(false)
           console.log(`user update error ${e}`)
           console.log(JSON.stringify(e.response.data?.response.records.email[0]))
-          Alert.alert('Oops..', e.response.data?.response.records.email[0] || "Something went wrong", [
+          Alert.alert('Oops..', JSON.stringify(e.response.data?.response.records.message)||e.response.data?.response.records.email[0] || "Something went wrong", [
             {
               text: 'Cancel',
               onPress: () => console.log('Cancel Pressed'),
