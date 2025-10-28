@@ -711,6 +711,7 @@ const AddShippingDetails = ({ route }) => {
                             query={{
                                 key: Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS,
                                 language: 'en', // language of the results
+                                components: 'country:gh',
                             }}
                             styles={{
                                 textInput: styles.textInput,
@@ -782,6 +783,7 @@ const AddShippingDetails = ({ route }) => {
                             query={{
                                 key: Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS,
                                 language: 'en', // language of the results
+                                components: 'country:gh',
                             }}
                             styles={{
                                 textInput: styles.textInput,
