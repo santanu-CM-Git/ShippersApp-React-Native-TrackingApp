@@ -46,7 +46,7 @@ export default function HomeScreen({  }) {
   const dispatch = useDispatch();
   const { data: products, status } = useSelector(state => state.products)
   const { notificationStatus } = useSelector(state => state.notifications)
-  const { userInfo } = useContext(AuthContext)
+  const { logout } = useContext(AuthContext)
   const [isLoading, setIsLoading] = useState(true)
   const [value, setValue] = useState('1');
   const [isFocus, setIsFocus] = useState(false);
@@ -237,6 +237,28 @@ export default function HomeScreen({  }) {
     fetchData()
     toggleModal()
   }
+  const fetchProfileDetails = () => {
+    AsyncStorage.getItem('userToken', (err, usertoken) => {
+      axios.get(`${API_URL}/api/driver/shipper-me`, {
+        headers: {
+          "Authorization": 'Bearer ' + usertoken,
+          "Content-Type": 'application/json'
+        }, 
+      })
+        .then(res => {
+          let userInfo = res.data.response.records.data;
+          console.log(userInfo, 'user details')
+          if(userInfo.status == 'Inactive'){
+            Alert.alert('Inactive', 'Your account is inactive. Please contact support.', [
+              { text: 'OK', onPress: () => logout() },
+            ]);
+          }
+        })
+        .catch(e => {
+          console.log(`User fetch error ${e}`)
+        });
+    });
+  }
 
   useEffect(() => {
     fetchDashboardCounter()
@@ -245,6 +267,7 @@ export default function HomeScreen({  }) {
   useFocusEffect(
     React.useCallback(() => {
       fetchDashboardCounter()
+      fetchProfileDetails()
     }, [])
   )
 

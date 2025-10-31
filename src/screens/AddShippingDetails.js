@@ -1,11 +1,11 @@
 import React, { useState, useContext, useEffect, useMemo, useRef } from 'react'
-import { View, Text, StyleSheet, ScrollView, Alert, Image, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, Alert, Image, TouchableOpacity, KeyboardAvoidingView, Platform, PermissionsAndroid } from 'react-native'
 import CheckBox from '@react-native-community/checkbox'
 import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-native-responsive-dimensions'
 import { Dropdown } from 'react-native-element-dropdown';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 
-import {launchImageLibrary} from 'react-native-image-picker';
+import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import { TextInput, LongPressGestureHandler, State } from 'react-native-gesture-handler'
 import { crossIconImg, dateIconImg, deleteImg, editImg, mappinImg, phoneImg, plus, searchImg, uploadImg, userPhoto } from '../utils/Images'
 import CustomHeader from '../components/CustomHeader'
@@ -232,43 +232,128 @@ const AddShippingDetails = ({ route }) => {
         fetchProfileDetails()
     }, [])
 
-    const pickDocument = async () => {
-        try {
-            const options = {
-                mediaType: 'photo',
-                includeBase64: false,
-                maxHeight: 2000,
-                maxWidth: 2000,
-            };
-    
-            launchImageLibrary(options, (response) => {
-                if (response.didCancel) {
-                    console.log('Document picker was cancelled');
-                    return;
-                }
-                
-                if (response.errorMessage) {
-                    console.error('Error picking document', response.errorMessage);
-                    return;
-                }
-    
-                if (response.assets && response.assets.length > 0) {
-                    const pickedImage = response.assets[0];
-                    console.log(pickedImage)
-                    //console.log('URI: ', pickedImage.uri);
-                    //console.log('Type: ', pickedImage.type);
-                    //console.log('Name: ', pickedImage.fileName);
-                    //console.log('Size: ', pickedImage.fileSize);
-    
-                    setPickedDocument(pickedImage);
-                    setLoadPhoto(pickedImage);
-                    //await fileUpload(pickedImage.uri)
-                }
-            });
-    
-        } catch (err) {
-            console.error('Error picking document', err);
+    const requestCameraPermission = async () => {
+        if (Platform.OS === 'android') {
+            try {
+                const granted = await PermissionsAndroid.request(
+                    PermissionsAndroid.PERMISSIONS.CAMERA,
+                    {
+                        title: 'Camera Permission',
+                        message: 'This app needs access to your camera to take photos.',
+                        buttonNeutral: 'Ask Me Later',
+                        buttonNegative: 'Cancel',
+                        buttonPositive: 'OK',
+                    }
+                );
+                return granted === PermissionsAndroid.RESULTS.GRANTED;
+            } catch (err) {
+                console.warn(err);
+                return false;
+            }
         }
+        return true; // iOS permissions are handled automatically
+    };
+
+    const showImagePickerOptions = () => {
+        Alert.alert(
+            'Select Image',
+            'Choose an option to select image',
+            [
+                {
+                    text: 'Camera',
+                    onPress: () => openCamera(),
+                },
+                {
+                    text: 'Gallery',
+                    onPress: () => openGallery(),
+                },
+                {
+                    text: 'Cancel',
+                    style: 'cancel',
+                },
+            ],
+            { cancelable: true }
+        );
+    };
+
+    const openCamera = async () => {
+        const hasPermission = await requestCameraPermission();
+        
+        if (!hasPermission) {
+            Alert.alert(
+                'Permission Required',
+                'Camera permission is required to take photos. Please enable it in your device settings.',
+                [{ text: 'OK' }]
+            );
+            return;
+        }
+
+        const options = {
+            mediaType: 'photo',
+            includeBase64: false,
+            maxHeight: 2000,
+            maxWidth: 2000,
+        };
+
+        launchCamera(options, (response) => {
+            if (response.didCancel) {
+                console.log('Camera was cancelled');
+                return;
+            }
+            
+            if (response.errorMessage) {
+                console.error('Camera Error: ', response.errorMessage);
+                Alert.alert(
+                    'Camera Error',
+                    'Unable to open camera. Please try again.',
+                    [{ text: 'OK' }]
+                );
+                return;
+            }
+
+            if (response.assets && response.assets.length > 0) {
+                handleImageSelection(response.assets[0]);
+            }
+        });
+    };
+
+    const openGallery = () => {
+        const options = {
+            mediaType: 'photo',
+            includeBase64: false,
+            maxHeight: 2000,
+            maxWidth: 2000,
+        };
+
+        launchImageLibrary(options, (response) => {
+            if (response.didCancel) {
+                console.log('Gallery was cancelled');
+                return;
+            }
+            
+            if (response.errorMessage) {
+                console.error('Gallery Error: ', response.errorMessage);
+                return;
+            }
+
+            if (response.assets && response.assets.length > 0) {
+                handleImageSelection(response.assets[0]);
+            }
+        });
+    };
+
+    const handleImageSelection = (pickedImage) => {
+        console.log('URI: ', pickedImage.uri);
+        console.log('Type: ', pickedImage.type);
+        console.log('Name: ', pickedImage.fileName);
+        console.log('Size: ', pickedImage.fileSize);
+
+        setPickedDocument(pickedImage);
+        setLoadPhoto(pickedImage);
+    };
+
+    const pickDocument = () => {
+        showImagePickerOptions();
     };
 
 
@@ -1123,7 +1208,7 @@ const AddShippingDetails = ({ route }) => {
                     <View style={{ height: responsiveHeight(20), width: responsiveWidth(89), borderColor: '#E0E0E0', borderWidth: 1, borderRadius: 10, borderStyle: 'dashed', backgroundColor: '#FAFAFA', marginBottom: responsiveHeight(2) }}>
                         <View style={{ flexDirection: 'column', alignItems: 'center', marginVertical: 40 }}>
                             <View style={{ height: 40, width: 40, borderRadius: 40, backgroundColor: '#D9FFFF', justifyContent: 'center', alignItems: 'center' }}>
-                                <TouchableOpacity onPress={() => pickDocument('DrivingLicenseBack')}>
+                                <TouchableOpacity onPress={() => pickDocument()}>
                                     <Image
                                         source={uploadImg}
                                         style={{ height: 25, width: 25 }}
