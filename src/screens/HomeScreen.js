@@ -237,7 +237,7 @@ export default function HomeScreen({  }) {
     fetchData()
     toggleModal()
   }
-  const fetchProfileDetails = () => {
+  const fetchProfileDetails = () => { 
     AsyncStorage.getItem('userToken', (err, usertoken) => {
       axios.get(`${API_URL}/api/driver/shipper-me`, {
         headers: {
