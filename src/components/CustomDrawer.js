@@ -75,6 +75,7 @@ const CustomDrawer = props => {
     width:responsiveWidth(100), justifyContent: 'center', marginTop: -responsiveHeight(2),
     marginLeft: -responsiveWidth(3) }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <TouchableOpacity onPress={() => props.navigation.navigate('Home', { screen: 'PROFILE', params: { screen: 'ProfileScreen' } })}>
             {userInfo?.picture_url ?
               <Image
                 source={{ uri: userInfo?.picture_url + '?' + new Date() }}
@@ -86,6 +87,7 @@ const CustomDrawer = props => {
                 style={{ height: 60, width: 60, borderRadius: 40, marginBottom: 10, marginTop: 10, marginRight: 20 }}
               />
             }
+            </TouchableOpacity>
             <View style={{ flexDirection: 'column', marginLeft: 5 }}>
 
               <ShimmerPlaceholder
