@@ -25,10 +25,13 @@ import moment from "moment"
 import Modal from "react-native-modal";
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { getCurrentLocation, locationPermission } from '../helper/helperFunction';
+import GetLocation from 'react-native-get-location';
 
 const AddShippingDetails = ({ route }) => {
     const navigation = useNavigation();
     const autocompleteRef = useRef(null);
+    const isMountedRef = useRef(true);
 
     const { userInfo } = useContext(AuthContext);
     const [value, setValue] = useState(null);
@@ -51,11 +54,13 @@ const AddShippingDetails = ({ route }) => {
     const [locationpickupLat, setLocationpickupLat] = useState('')
     const [locationpickupLong, setLocationpickupLong] = useState('')
     const [locationpickupError, setLocationpickupError] = useState('')
+    const [isPickupCurrentLocation, setIsPickupCurrentLocation] = useState(false)
 
     const [locationdelivery, setLocationdelivery] = useState('')
     const [locationdeliveryLat, setLocationdeliveryLat] = useState('')
     const [locationdeliveryLong, setLocationdeliveryLong] = useState('')
     const [locationdeliveryError, setLocationdeliveryError] = useState('')
+    const [isDeliveryCurrentLocation, setIsDeliveryCurrentLocation] = useState(false)
 
     const [cargovalue, setCargoValue] = useState(null);
     const [isCargoFocus, setCargoIsFocus] = useState(false);
@@ -106,6 +111,8 @@ const AddShippingDetails = ({ route }) => {
 
     const [isModalVisible, setModalVisible] = useState(false);
     const [modalData, setModalData] = useState(null);
+    const [isGettingLocation, setIsGettingLocation] = useState(false);
+    const [locationType, setLocationType] = useState(null); // 'pickup' or 'delivery'
 
     const headerHeight = useHeaderHeight();
 
@@ -230,6 +237,10 @@ const AddShippingDetails = ({ route }) => {
         fetchCargoType()
         fetchVehicleType()
         fetchProfileDetails()
+        
+        return () => {
+            isMountedRef.current = false;
+        };
     }, [])
 
     const requestCameraPermission = async () => {
@@ -354,6 +365,140 @@ const AddShippingDetails = ({ route }) => {
 
     const pickDocument = () => {
         showImagePickerOptions();
+    };
+
+    // Function to clear current location and show autocomplete
+    const clearPickupCurrentLocation = () => {
+        setLocationpickup('');
+        setLocationpickupLat('');
+        setLocationpickupLong('');
+        setIsPickupCurrentLocation(false);
+    };
+
+    const clearDeliveryCurrentLocation = () => {
+        setLocationdelivery('');
+        setLocationdeliveryLat('');
+        setLocationdeliveryLong('');
+        setIsDeliveryCurrentLocation(false);
+    };
+
+    // Function to reverse geocode coordinates to address
+    const reverseGeocode = async (latitude, longitude) => {
+        try {
+            if (!latitude || !longitude || isNaN(latitude) || isNaN(longitude)) {
+                console.log('Invalid coordinates for reverse geocode:', latitude, longitude);
+                return null;
+            }
+            
+            const apiKey = Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS;
+            if (!apiKey) {
+                console.log('Google Maps API key not found');
+                return null;
+            }
+            
+            const response = await axios.get(
+                `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`,
+                { timeout: 10000 }
+            );
+            
+            if (response.data && response.data.results && response.data.results.length > 0) {
+                return response.data.results[0].formatted_address;
+            }
+            return null;
+        } catch (error) {
+            console.log('Reverse geocode error:', error);
+            if (error.response) {
+                console.log('Error response:', error.response.data);
+            }
+            return null;
+        }
+    };
+
+    // Function to get current location and set it to pickup or delivery
+    const getCurrentLocationForField = async (type) => {
+        try {
+            setIsGettingLocation(true);
+            setLocationType(type);
+            
+            // Get current location - GetLocation handles permissions internally
+            let location;
+            try {
+                // Use GetLocation which handles permissions internally
+                location = await GetLocation.getCurrentPosition({
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                });
+            } catch (getLocationError) {
+                console.log('GetLocation failed, trying getCurrentLocation:', getLocationError);
+                // Fallback: request permission first, then use getCurrentLocation
+                try {
+                    await locationPermission();
+                    location = await getCurrentLocation();
+                } catch (error) {
+                    console.log('getCurrentLocation also failed:', error);
+                    const errorMessage = error.message || error;
+                    if (errorMessage.includes('Permission') || errorMessage.includes('permission')) {
+                        throw new Error('Location permission denied. Please enable location permissions in your device settings.');
+                    }
+                    throw new Error('Failed to get location. Please ensure location services are enabled.');
+                }
+            }
+            
+            if (!location || (location.latitude === undefined) || (location.longitude === undefined)) {
+                throw new Error('Invalid location data received');
+            }
+            
+            const { latitude, longitude } = location;
+            
+            // Reverse geocode to get address
+            const address = await reverseGeocode(latitude, longitude);
+            
+            if (address) {
+                // Only update state if component is still mounted
+                if (isMountedRef.current) {
+                    if (type === 'pickup') {
+                        setLocationpickup(address);
+                        setLocationpickupLat(latitude.toString());
+                        setLocationpickupLong(longitude.toString());
+                        setLocationpickupError('');
+                        setIsPickupCurrentLocation(true); // Mark as current location
+                    } else if (type === 'delivery') {
+                        setLocationdelivery(address);
+                        setLocationdeliveryLat(latitude.toString());
+                        setLocationdeliveryLong(longitude.toString());
+                        setLocationdeliveryError('');
+                        setIsDeliveryCurrentLocation(true); // Mark as current location
+                    }
+                    
+                    Toast.show({
+                        type: 'success',
+                        text1: 'Location Updated',
+                        text2: 'Current location has been set',
+                        position: 'top',
+                        topOffset: Platform.OS == 'ios' ? 55 : 20
+                    });
+                }
+            } else {
+                throw new Error('Could not get address for current location');
+            }
+        } catch (error) {
+            console.log('Get current location error:', error);
+            // Only show alert if component is still mounted
+            if (isMountedRef.current) {
+                const errorMessage = error.message || 'Unable to get your current location. Please make sure location services are enabled and try again.';
+                Alert.alert(
+                    'Location Error',
+                    errorMessage,
+                    [{ text: 'OK' }]
+                );
+            }
+        } finally {
+            // Only update state if component is still mounted
+            if (isMountedRef.current) {
+                setIsGettingLocation(false);
+                setLocationType(null);
+            }
+        }
     };
 
 
@@ -777,51 +922,89 @@ const AddShippingDetails = ({ route }) => {
                         <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
                     </View>
                     {locationpickupError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{locationpickupError}</Text> : <></>}
-                    <View style={[styles.inputView, { flex: 1, width: responsiveWidth(88), marginBottom: responsiveHeight(2) }]} >
-                        <GooglePlacesAutocomplete
-                            placeholder="Enter Pickup Location" 
-                            minLength={2}
-                            fetchDetails={true}
-                            onPress={(data, details = null) => {
-                                // 'details' is provided when fetchDetails = true
-                                console.log('Place data:', data);
-                                console.log('Place details:', details);
-                                setLocationpickup(details?.formatted_address);
-                                setLocationpickupLat(details?.geometry?.location?.lat)
-                                setLocationpickupLong(details?.geometry?.location?.lng)
-                                setLocationpickupError('')
-                            }}
-                            onFail={error => console.log(error)}
-                            onNotFound={() => console.log('no results')}
-                            query={{
-                                key: Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS,
-                                language: 'en', // language of the results
-                                components: 'country:gh',
-                            }}
-                            styles={{
-                                textInput: styles.textInput,
-                                listView: styles.listView,
-                                description: {
-                                    color: '#716E6E', // Text color of the suggestions
-                                    fontSize: responsiveFontSize(1.6),
-                                    fontFamily: 'Outfit-Medium'
-                                },
-                            }}
-                            debounce={200}
-                            enablePoweredByContainer={false}
-                            textInputProps={{
-                                autoCorrect: false,
-                                autoCapitalize: 'none',
-                                placeholderTextColor: '#999999',
-                                // onFocus: () => console.log('Input focused'),
-                                // onBlur: () => {
-                                //     console.log('Input blurred');
-                                //     autocompleteRef.current?.focus(); // Refocus input to prevent hiding results
-                                // },
-                            }}
-                        />
-
-                    </View>
+                    {isPickupCurrentLocation ? (
+                        // Show location text with cross button when current location is set
+                        <View style={[styles.inputView, { flex: 1, width: responsiveWidth(88), marginBottom: responsiveHeight(2), flexDirection: 'row', alignItems: 'center' }]} >
+                            <View style={[styles.textInput, { flex: 1, justifyContent: 'center', paddingVertical: 0 }]}>
+                                <Text style={styles.locationText} numberOfLines={2}>{locationpickup}</Text>
+                            </View>
+                            <TouchableOpacity 
+                                onPress={clearPickupCurrentLocation}
+                                style={styles.locationButton}
+                            >
+                                <Image 
+                                    source={crossIconImg} 
+                                    style={styles.crossIcon} 
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    ) : (
+                        // Show autocomplete with location pointer button
+                        <View style={[styles.inputView, { flex: 1, width: responsiveWidth(88), marginBottom: responsiveHeight(2), flexDirection: 'row', alignItems: 'center' }]} >
+                            <View style={{ flex: 1 }}>
+                                <GooglePlacesAutocomplete
+                                    placeholder="Enter Pickup Location" 
+                                    minLength={2}
+                                    fetchDetails={true}
+                                    onPress={(data, details = null) => {
+                                        // 'details' is provided when fetchDetails = true
+                                        console.log('Place data:', data);
+                                        console.log('Place details:', details);
+                                        setLocationpickup(details?.formatted_address);
+                                        setLocationpickupLat(details?.geometry?.location?.lat)
+                                        setLocationpickupLong(details?.geometry?.location?.lng)
+                                        setLocationpickupError('')
+                                        setIsPickupCurrentLocation(false); // Not current location, user selected from autocomplete
+                                    }}
+                                    onFail={error => console.log(error)}
+                                    onNotFound={() => console.log('no results')}
+                                    query={{
+                                        key: Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS,
+                                        language: 'en', // language of the results
+                                        components: 'country:gh',
+                                    }}
+                                    styles={{
+                                        textInput: styles.textInput,
+                                        listView: styles.listView,
+                                        description: {
+                                            color: '#716E6E', // Text color of the suggestions
+                                            fontSize: responsiveFontSize(1.6),
+                                            fontFamily: 'Outfit-Medium'
+                                        },
+                                    }}
+                                    debounce={200}
+                                    enablePoweredByContainer={false}
+                                    textInputProps={{
+                                        autoCorrect: false,
+                                        autoCapitalize: 'none',
+                                        placeholderTextColor: '#999999',
+                                    }}
+                                />
+                            </View>
+                            <TouchableOpacity 
+                                onPress={() => {
+                                    try {
+                                        getCurrentLocationForField('pickup').catch(err => {
+                                            console.log('Unhandled error in getCurrentLocationForField:', err);
+                                        });
+                                    } catch (error) {
+                                        console.log('Error calling getCurrentLocationForField:', error);
+                                        Alert.alert('Error', 'An error occurred. Please try again.');
+                                    }
+                                }}
+                                disabled={isGettingLocation && locationType === 'pickup'}
+                                style={styles.locationButton}
+                            >
+                                <Image 
+                                    source={mappinImg} 
+                                    style={[
+                                        styles.locationIcon, 
+                                        isGettingLocation && locationType === 'pickup' && styles.locationIconLoading
+                                    ]} 
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    )}
 
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
@@ -849,51 +1032,89 @@ const AddShippingDetails = ({ route }) => {
                         <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
                     </View>
                     {locationdeliveryError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{locationdeliveryError}</Text> : <></>}
-                    <View style={[styles.inputView, { flex: 1, width: responsiveWidth(88), marginBottom: responsiveHeight(2) }]} >
-                        <GooglePlacesAutocomplete
-                            placeholder="Enter Delivery Location"
-                            minLength={2}
-                            fetchDetails={true}
-                            onPress={(data, details = null) => {
-                                // 'details' is provided when fetchDetails = true
-                                console.log('Place data:', data);
-                                console.log('Place details:', details);
-                                setLocationdelivery(details?.formatted_address);
-                                setLocationdeliveryLat(details?.geometry?.location?.lat) 
-                                setLocationdeliveryLong(details?.geometry?.location?.lng)
-                                setLocationdeliveryError('') 
-                            }}
-                            onFail={error => console.log(error)}
-                            onNotFound={() => console.log('no results')}
-                            query={{
-                                key: Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS,
-                                language: 'en', // language of the results
-                                components: 'country:gh',
-                            }}
-                            styles={{
-                                textInput: styles.textInput,
-                                listView: styles.listView,
-                                description: {
-                                    color: '#716E6E', // Text color of the suggestions
-                                    fontSize: responsiveFontSize(1.6),
-                                    fontFamily: 'Outfit-Medium'
-                                },
-                            }}
-                            debounce={200}
-                            enablePoweredByContainer={false}
-                            textInputProps={{
-                                autoCorrect: false,
-                                autoCapitalize: 'none',
-                                placeholderTextColor: '#999999',
-                                // onFocus: () => console.log('Input focused'),
-                                // onBlur: () => {
-                                //     console.log('Input blurred');
-                                //     autocompleteRef.current?.focus(); // Refocus input to prevent hiding results
-                                // },
-                            }}
-                        />
-
-                    </View>
+                    {isDeliveryCurrentLocation ? (
+                        // Show location text with cross button when current location is set
+                        <View style={[styles.inputView, { flex: 1, width: responsiveWidth(88), marginBottom: responsiveHeight(2), flexDirection: 'row', alignItems: 'center' }]} >
+                            <View style={[styles.textInput, { flex: 1, justifyContent: 'center', paddingVertical: 0 }]}>
+                                <Text style={styles.locationText} numberOfLines={2}>{locationdelivery}</Text>
+                            </View>
+                            <TouchableOpacity 
+                                onPress={clearDeliveryCurrentLocation}
+                                style={styles.locationButton}
+                            >
+                                <Image 
+                                    source={crossIconImg} 
+                                    style={styles.crossIcon} 
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    ) : (
+                        // Show autocomplete with location pointer button
+                        <View style={[styles.inputView, { flex: 1, width: responsiveWidth(88), marginBottom: responsiveHeight(2), flexDirection: 'row', alignItems: 'center' }]} >
+                            <View style={{ flex: 1 }}>
+                                <GooglePlacesAutocomplete
+                                    placeholder="Enter Delivery Location"
+                                    minLength={2}
+                                    fetchDetails={true}
+                                    onPress={(data, details = null) => {
+                                        // 'details' is provided when fetchDetails = true
+                                        console.log('Place data:', data);
+                                        console.log('Place details:', details);
+                                        setLocationdelivery(details?.formatted_address);
+                                        setLocationdeliveryLat(details?.geometry?.location?.lat) 
+                                        setLocationdeliveryLong(details?.geometry?.location?.lng)
+                                        setLocationdeliveryError('')
+                                        setIsDeliveryCurrentLocation(false); // Not current location, user selected from autocomplete
+                                    }}
+                                    onFail={error => console.log(error)}
+                                    onNotFound={() => console.log('no results')}
+                                    query={{
+                                        key: Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS,
+                                        language: 'en', // language of the results
+                                        components: 'country:gh',
+                                    }}
+                                    styles={{
+                                        textInput: styles.textInput,
+                                        listView: styles.listView,
+                                        description: {
+                                            color: '#716E6E', // Text color of the suggestions
+                                            fontSize: responsiveFontSize(1.6),
+                                            fontFamily: 'Outfit-Medium'
+                                        },
+                                    }}
+                                    debounce={200}
+                                    enablePoweredByContainer={false}
+                                    textInputProps={{
+                                        autoCorrect: false,
+                                        autoCapitalize: 'none',
+                                        placeholderTextColor: '#999999',
+                                    }}
+                                />
+                            </View>
+                            <TouchableOpacity 
+                                onPress={() => {
+                                    try {
+                                        getCurrentLocationForField('delivery').catch(err => {
+                                            console.log('Unhandled error in getCurrentLocationForField:', err);
+                                        });
+                                    } catch (error) {
+                                        console.log('Error calling getCurrentLocationForField:', error);
+                                        Alert.alert('Error', 'An error occurred. Please try again.');
+                                    }
+                                }}
+                                disabled={isGettingLocation && locationType === 'delivery'}
+                                style={styles.locationButton}
+                            >
+                                <Image 
+                                    source={mappinImg} 
+                                    style={[
+                                        styles.locationIcon, 
+                                        isGettingLocation && locationType === 'delivery' && styles.locationIconLoading
+                                    ]} 
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    )}
 
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
@@ -1525,5 +1746,32 @@ const styles = StyleSheet.create({
     doneText: {
         color: '#000',
         fontWeight: 'bold',
+    },
+    locationButton: {
+        marginLeft: responsiveWidth(2),
+        padding: responsiveWidth(2),
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    locationIcon: {
+        height: responsiveWidth(6),
+        width: responsiveWidth(6),
+        tintColor: '#339999',
+        resizeMode: 'contain',
+    },
+    locationIconLoading: {
+        opacity: 0.5,
+    },
+    locationText: {
+        color: '#808080',
+        fontFamily: 'Outfit-Medium',
+        fontSize: responsiveFontSize(1.8),
+        paddingVertical: responsiveHeight(1),
+    },
+    crossIcon: {
+        height: responsiveWidth(5),
+        width: responsiveWidth(5),
+        tintColor: '#999999',
+        resizeMode: 'contain',
     },
 });
