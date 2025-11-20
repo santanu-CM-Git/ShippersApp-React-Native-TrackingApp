@@ -7,7 +7,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import { TextInput, LongPressGestureHandler, State } from 'react-native-gesture-handler'
-import { crossIconImg, dateIconImg, deleteImg, editImg, mappinImg, phoneImg, plus, searchImg, uploadImg, userPhoto } from '../utils/Images'
+import { crossIconImg, dateIconImg, deleteImg, editImg, mappinImg, phoneImg, plus, pointerImg, searchImg, uploadImg, userPhoto } from '../utils/Images'
 import CustomHeader from '../components/CustomHeader'
 import CustomButton from '../components/CustomButton'
 import InputField from '../components/InputField';
@@ -996,7 +996,7 @@ const AddShippingDetails = ({ route }) => {
                                 style={styles.locationButton}
                             >
                                 <Image 
-                                    source={mappinImg} 
+                                    source={pointerImg} 
                                     style={[
                                         styles.locationIcon, 
                                         isGettingLocation && locationType === 'pickup' && styles.locationIconLoading
@@ -1106,7 +1106,7 @@ const AddShippingDetails = ({ route }) => {
                                 style={styles.locationButton}
                             >
                                 <Image 
-                                    source={mappinImg} 
+                                    source={pointerImg} 
                                     style={[
                                         styles.locationIcon, 
                                         isGettingLocation && locationType === 'delivery' && styles.locationIconLoading
