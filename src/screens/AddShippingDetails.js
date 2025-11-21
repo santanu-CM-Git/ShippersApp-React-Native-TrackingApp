@@ -160,6 +160,34 @@ const AddShippingDetails = ({ route }) => {
 
     const [dataVehicle, setdataVehicle] = useState([])
 
+    // Pickup Region, Territory, Area states
+    const [pickupRegion, setPickupRegion] = useState(null);
+    const [pickupRegionError, setPickupRegionError] = useState('');
+    const [pickupTerritory, setPickupTerritory] = useState(null);
+    const [pickupTerritoryError, setPickupTerritoryError] = useState('');
+    const [pickupArea, setPickupArea] = useState(null);
+    const [pickupAreaError, setPickupAreaError] = useState('');
+    const [pickupRegionsData, setPickupRegionsData] = useState([]);
+    const [pickupTerritoriesData, setPickupTerritoriesData] = useState([]);
+    const [pickupAreasData, setPickupAreasData] = useState([]);
+    const [isPickupRegionFocus, setIsPickupRegionFocus] = useState(false);
+    const [isPickupTerritoryFocus, setIsPickupTerritoryFocus] = useState(false);
+    const [isPickupAreaFocus, setIsPickupAreaFocus] = useState(false);
+
+    // Delivery Region, Territory, Area states
+    const [deliveryRegion, setDeliveryRegion] = useState(null);
+    const [deliveryRegionError, setDeliveryRegionError] = useState('');
+    const [deliveryTerritory, setDeliveryTerritory] = useState(null);
+    const [deliveryTerritoryError, setDeliveryTerritoryError] = useState('');
+    const [deliveryArea, setDeliveryArea] = useState(null);
+    const [deliveryAreaError, setDeliveryAreaError] = useState('');
+    const [deliveryRegionsData, setDeliveryRegionsData] = useState([]);
+    const [deliveryTerritoriesData, setDeliveryTerritoriesData] = useState([]);
+    const [deliveryAreasData, setDeliveryAreasData] = useState([]);
+    const [isDeliveryRegionFocus, setIsDeliveryRegionFocus] = useState(false);
+    const [isDeliveryTerritoryFocus, setIsDeliveryTerritoryFocus] = useState(false);
+    const [isDeliveryAreaFocus, setIsDeliveryAreaFocus] = useState(false);
+
     const fetchCargoType = () => {
         AsyncStorage.getItem('userToken', (err, usertoken) => {
             axios.get(`${API_URL}/api/driver/cargo-list`, {
@@ -233,10 +261,165 @@ const AddShippingDetails = ({ route }) => {
         });
     }
 
+    // Fetch Regions
+    const fetchRegions = () => {
+        AsyncStorage.getItem('userToken', (err, usertoken) => {
+            axios.get(`${API_URL}/api/regions`, {
+                headers: {
+                    "Authorization": 'Bearer ' + usertoken,
+                    "Content-Type": 'application/json'
+                },
+            })
+                .then(res => {
+                    console.log('Regions API response:', JSON.stringify(res.data, null, 2));
+                    // Check multiple possible response structures
+                    let regionsData = null;
+                    if (res.data.status === 'success' && res.data.data) {
+                        regionsData = res.data.data;
+                    } else if (res.data.response && res.data.response.records) {
+                        regionsData = res.data.response.records;
+                    } else if (res.data.data) {
+                        regionsData = res.data.data;
+                    } else if (Array.isArray(res.data)) {
+                        regionsData = res.data;
+                    }
+                    
+                    if (regionsData && Array.isArray(regionsData) && regionsData.length > 0) {
+                        const formattedData = regionsData.map(item => ({
+                            label: item.name,
+                            value: item.id.toString()
+                        }));
+                        console.log('Formatted regions data:', formattedData);
+                        setPickupRegionsData(formattedData);
+                        setDeliveryRegionsData(formattedData);
+                    } else {
+                        console.log('No regions data found in response');
+                    }
+                })
+                .catch(e => {
+                    console.log(`Regions fetch error:`, e);
+                    console.log(`Regions fetch error response:`, e.response?.data);
+                });
+        });
+    }
+
+    // Fetch Territories for a region
+    const fetchTerritories = (regionId, type) => {
+        AsyncStorage.getItem('userToken', (err, usertoken) => {
+            console.log(`Fetching territories for region ${regionId}, type: ${type}`);
+            axios.get(`${API_URL}/api/regions/${regionId}/territories`, {
+                headers: {
+                    "Authorization": 'Bearer ' + usertoken,
+                    "Content-Type": 'application/json'
+                },
+            })
+                .then(res => {
+                    console.log('Territories API response:', JSON.stringify(res.data, null, 2));
+                    // Check multiple possible response structures
+                    let territoriesData = null;
+                    if (res.data.status === 'success' && res.data.data) {
+                        territoriesData = res.data.data;
+                    } else if (res.data.response && res.data.response.records) {
+                        territoriesData = res.data.response.records;
+                    } else if (res.data.data) {
+                        territoriesData = res.data.data;
+                    } else if (Array.isArray(res.data)) {
+                        territoriesData = res.data;
+                    }
+                    
+                    if (territoriesData && Array.isArray(territoriesData) && territoriesData.length > 0) {
+                        const formattedData = territoriesData.map(item => ({
+                            label: item.territory_name || item.name,
+                            value: item.id.toString()
+                        }));
+                        console.log('Formatted territories data:', formattedData);
+                        if (type === 'pickup') {
+                            setPickupTerritoriesData(formattedData);
+                        } else {
+                            setDeliveryTerritoriesData(formattedData);
+                        }
+                    } else {
+                        console.log('No territories data found in response');
+                        if (type === 'pickup') {
+                            setPickupTerritoriesData([]);
+                        } else {
+                            setDeliveryTerritoriesData([]);
+                        }
+                    }
+                })
+                .catch(e => {
+                    console.log(`Territories fetch error:`, e);
+                    console.log(`Territories fetch error response:`, e.response?.data);
+                    if (type === 'pickup') {
+                        setPickupTerritoriesData([]);
+                    } else {
+                        setDeliveryTerritoriesData([]);
+                    }
+                });
+        });
+    }
+
+    // Fetch Areas for a territory
+    const fetchAreas = (territoryId, type) => {
+        AsyncStorage.getItem('userToken', (err, usertoken) => {
+            console.log(`Fetching areas for territory ${territoryId}, type: ${type}`);
+            axios.get(`${API_URL}/api/territories/${territoryId}/areas`, {
+                headers: {
+                    "Authorization": 'Bearer ' + usertoken,
+                    "Content-Type": 'application/json'
+                },
+            })
+                .then(res => {
+                    console.log('Areas API response:', JSON.stringify(res.data, null, 2));
+                    // Check multiple possible response structures
+                    let areasData = null;
+                    if (res.data.status === 'success' && res.data.data) {
+                        areasData = res.data.data;
+                    } else if (res.data.response && res.data.response.records) {
+                        areasData = res.data.response.records;
+                    } else if (res.data.data) {
+                        areasData = res.data.data;
+                    } else if (Array.isArray(res.data)) {
+                        areasData = res.data;
+                    }
+                    
+                    if (areasData && Array.isArray(areasData) && areasData.length > 0) {
+                        const formattedData = areasData.map(item => ({
+                            label: item.area_name || item.name,
+                            value: item.id.toString()
+                        }));
+                        console.log('Formatted areas data:', formattedData);
+                        if (type === 'pickup') {
+                            setPickupAreasData(formattedData);
+                        } else {
+                            setDeliveryAreasData(formattedData);
+                        }
+                    } else {
+                        console.log('No areas data found in response');
+                        if (type === 'pickup') {
+                            setPickupAreasData([]);
+                        } else {
+                            setDeliveryAreasData([]);
+                        }
+                    }
+                })
+                .catch(e => {
+                    console.log(`Areas fetch error:`, e);
+                    console.log(`Areas fetch error response:`, e.response?.data);
+                    if (type === 'pickup') {
+                        setPickupAreasData([]);
+                    } else {
+                        setDeliveryAreasData([]);
+                    }
+                });
+        });
+    }
+
     useEffect(() => {
         fetchCargoType()
         fetchVehicleType()
         fetchProfileDetails()
+        fetchRegions()
         
         return () => {
             isMountedRef.current = false;
@@ -506,10 +689,22 @@ const AddShippingDetails = ({ route }) => {
         if (selectedId1 == '1') {
             if (!locationpickup) {
                 setLocationpickupError('Please choose pickup location')
+            } else if (!pickupRegion) {
+                setPickupRegionError('Please select pickup region')
+            } else if (!pickupTerritory) {
+                setPickupTerritoryError('Please select pickup territory')
+            } else if (!pickupArea) {
+                setPickupAreaError('Please select pickup area')
             } else if (!recipientname) {
                 setrecipientnameError('Please enter recipient name')
             } else if (!locationdelivery) {
                 setLocationdeliveryError('Please choose delivery location')
+            } else if (!deliveryRegion) {
+                setDeliveryRegionError('Please select delivery region')
+            } else if (!deliveryTerritory) {
+                setDeliveryTerritoryError('Please select delivery territory')
+            } else if (!deliveryArea) {
+                setDeliveryAreaError('Please select delivery area')
             } else if (!loaddesc) {
                 setloaddescError('Please enter load description')
             } else if (!weight) {
@@ -540,10 +735,22 @@ const AddShippingDetails = ({ route }) => {
                 setsenderPhonenoError('Please enter sender phone no')
             } else if (!locationpickup) {
                 setLocationpickupError('Please choose pickup location')
+            } else if (!pickupRegion) {
+                setPickupRegionError('Please select pickup region')
+            } else if (!pickupTerritory) {
+                setPickupTerritoryError('Please select pickup territory')
+            } else if (!pickupArea) {
+                setPickupAreaError('Please select pickup area')
             } else if (!recipientname) {
                 setrecipientnameError('Please enter recipient name')
             } else if (!locationdelivery) {
                 setLocationdeliveryError('Please choose delivery location')
+            } else if (!deliveryRegion) {
+                setDeliveryRegionError('Please select delivery region')
+            } else if (!deliveryTerritory) {
+                setDeliveryTerritoryError('Please select delivery territory')
+            } else if (!deliveryArea) {
+                setDeliveryAreaError('Please select delivery area')
             } else if (!loaddesc) {
                 setloaddescError('Please enter load description')
             } else if (!weight) {
@@ -571,6 +778,15 @@ const AddShippingDetails = ({ route }) => {
 
     const submitToModal = () => {
         console.log(selectedId1);
+        
+        // Find selected region, territory, and area names
+        const selectedPickupRegion = pickupRegionsData.find(item => item.value === pickupRegion);
+        const selectedPickupTerritory = pickupTerritoriesData.find(item => item.value === pickupTerritory);
+        const selectedPickupArea = pickupAreasData.find(item => item.value === pickupArea);
+        const selectedDeliveryRegion = deliveryRegionsData.find(item => item.value === deliveryRegion);
+        const selectedDeliveryTerritory = deliveryTerritoriesData.find(item => item.value === deliveryTerritory);
+        const selectedDeliveryArea = deliveryAreasData.find(item => item.value === deliveryArea);
+        
         const option = {
             "shipping_for": selectedId1 == '1' ? "for_myself" : "for_others",
             "shipper_name": firstname,
@@ -580,10 +796,22 @@ const AddShippingDetails = ({ route }) => {
             "pickup_location": locationpickup,
             "pickup_lat": locationpickupLat,
             "pickup_lng": locationpickupLong,
+            "pickup_region": pickupRegion,
+            "pickup_region_name": selectedPickupRegion ? selectedPickupRegion.label : '',
+            "pickup_territory": pickupTerritory,
+            "pickup_territory_name": selectedPickupTerritory ? selectedPickupTerritory.label : '',
+            "pickup_area": pickupArea,
+            "pickup_area_name": selectedPickupArea ? selectedPickupArea.label : '',
             "recipient_name": recipientname,
             "delivery_location": locationdelivery,
             "delivery_lat": locationdeliveryLat,
             "delivery_lng": locationdeliveryLong,
+            "delivery_region": deliveryRegion,
+            "delivery_region_name": selectedDeliveryRegion ? selectedDeliveryRegion.label : '',
+            "delivery_territory": deliveryTerritory,
+            "delivery_territory_name": selectedDeliveryTerritory ? selectedDeliveryTerritory.label : '',
+            "delivery_area": deliveryArea,
+            "delivery_area_name": selectedDeliveryArea ? selectedDeliveryArea.label : '',
             "load_description": loaddesc,
             "cargo_type": cargovalue,
             "verhicle_type": vehiclevalue,
@@ -646,10 +874,16 @@ const AddShippingDetails = ({ route }) => {
         formData.append("pickup_location", locationpickup);
         formData.append("pickup_lat", locationpickupLat);
         formData.append("pickup_lng", locationpickupLong);
+        formData.append("pickup_region", pickupRegion || "");
+        formData.append("pickup_territory", pickupTerritory || "");
+        formData.append("pickup_area", pickupArea || "");
         formData.append("recipient_name", recipientname);
         formData.append("delivery_location", locationdelivery);
         formData.append("delivery_lat", locationdeliveryLat);
         formData.append("delivery_lng", locationdeliveryLong);
+        formData.append("delivery_region", deliveryRegion || "");
+        formData.append("delivery_territory", deliveryTerritory || "");
+        formData.append("delivery_area", deliveryArea || "");
         formData.append("load_description", loaddesc);
         formData.append("cargo_type", cargovalue);
         formData.append("verhicle_type", vehiclevalue);
@@ -679,7 +913,6 @@ const AddShippingDetails = ({ route }) => {
         }
 
         console.log(formData);
-
         AsyncStorage.getItem('userToken', (err, usertoken) => {
             console.log(usertoken, 'usertoken')
             setIsLoading(true)
@@ -799,6 +1032,66 @@ const AddShippingDetails = ({ route }) => {
             setSelectedDeliveryTime(selectedTime);
             setDeliveryTime(formattedTime);
         }
+    };
+
+    // Pickup Region change handler
+    const handlePickupRegionChange = (item) => {
+        setPickupRegion(item.value);
+        setPickupRegionError('');
+        // Clear dependent dropdowns
+        setPickupTerritory(null);
+        setPickupArea(null);
+        setPickupTerritoriesData([]);
+        setPickupAreasData([]);
+        // Fetch territories for selected region
+        fetchTerritories(item.value, 'pickup');
+    };
+
+    // Pickup Territory change handler
+    const handlePickupTerritoryChange = (item) => {
+        setPickupTerritory(item.value);
+        setPickupTerritoryError('');
+        // Clear dependent dropdown
+        setPickupArea(null);
+        setPickupAreasData([]);
+        // Fetch areas for selected territory
+        fetchAreas(item.value, 'pickup');
+    };
+
+    // Pickup Area change handler
+    const handlePickupAreaChange = (item) => {
+        setPickupArea(item.value);
+        setPickupAreaError('');
+    };
+
+    // Delivery Region change handler
+    const handleDeliveryRegionChange = (item) => {
+        setDeliveryRegion(item.value);
+        setDeliveryRegionError('');
+        // Clear dependent dropdowns
+        setDeliveryTerritory(null);
+        setDeliveryArea(null);
+        setDeliveryTerritoriesData([]);
+        setDeliveryAreasData([]);
+        // Fetch territories for selected region
+        fetchTerritories(item.value, 'delivery');
+    };
+
+    // Delivery Territory change handler
+    const handleDeliveryTerritoryChange = (item) => {
+        setDeliveryTerritory(item.value);
+        setDeliveryTerritoryError('');
+        // Clear dependent dropdown
+        setDeliveryArea(null);
+        setDeliveryAreasData([]);
+        // Fetch areas for selected territory
+        fetchAreas(item.value, 'delivery');
+    };
+
+    // Delivery Area change handler
+    const handleDeliveryAreaChange = (item) => {
+        setDeliveryArea(item.value);
+        setDeliveryAreaError('');
     };
 
     if (isLoading) {
@@ -1006,6 +1299,90 @@ const AddShippingDetails = ({ route }) => {
                         </View>
                     )}
 
+                    {/* Pickup Region, Territory, Area Dropdowns */}
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text style={styles.header}>Pickup Region</Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {pickupRegionError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupRegionError}</Text> : <></>}
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <Dropdown
+                            style={[styles.dropdownHalf, isPickupRegionFocus && { borderColor: '#DDD' }]}
+                            placeholderStyle={styles.placeholderStyle}
+                            selectedTextStyle={styles.selectedTextStyle}
+                            inputSearchStyle={styles.inputSearchStyle}
+                            itemTextStyle={styles.selectedTextStyle}
+                            data={pickupRegionsData}
+                            maxHeight={300}
+                            labelField="label"
+                            valueField="value"
+                            placeholder={!isPickupRegionFocus ? 'Select Pickup Region' : '...'}
+                            searchPlaceholder="Search..."
+                            value={pickupRegion}
+                            onFocus={() => setIsPickupRegionFocus(true)}
+                            onBlur={() => setIsPickupRegionFocus(false)}
+                            onChange={handlePickupRegionChange}
+                        />
+                    </View>
+
+                    {pickupRegion && (
+                        <>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text style={styles.header}>Pickup Territory</Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            {pickupTerritoryError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupTerritoryError}</Text> : <></>}
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                <Dropdown
+                                    style={[styles.dropdownHalf, isPickupTerritoryFocus && { borderColor: '#DDD' }]}
+                                    placeholderStyle={styles.placeholderStyle}
+                                    selectedTextStyle={styles.selectedTextStyle}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    itemTextStyle={styles.selectedTextStyle}
+                                    data={pickupTerritoriesData}
+                                    maxHeight={300}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder={!isPickupTerritoryFocus ? 'Select Pickup Territory' : '...'}
+                                    searchPlaceholder="Search..."
+                                    value={pickupTerritory}
+                                    onFocus={() => setIsPickupTerritoryFocus(true)}
+                                    onBlur={() => setIsPickupTerritoryFocus(false)}
+                                    onChange={handlePickupTerritoryChange}
+                                />
+                            </View>
+                        </>
+                    )}
+
+                    {pickupTerritory && (
+                        <>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text style={styles.header}>Pickup Area</Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            {pickupAreaError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupAreaError}</Text> : <></>}
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                <Dropdown
+                                    style={[styles.dropdownHalf, isPickupAreaFocus && { borderColor: '#DDD' }]}
+                                    placeholderStyle={styles.placeholderStyle}
+                                    selectedTextStyle={styles.selectedTextStyle}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    itemTextStyle={styles.selectedTextStyle}
+                                    data={pickupAreasData}
+                                    maxHeight={300}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder={!isPickupAreaFocus ? 'Select Pickup Area' : '...'}
+                                    searchPlaceholder="Search..."
+                                    value={pickupArea}
+                                    onFocus={() => setIsPickupAreaFocus(true)}
+                                    onBlur={() => setIsPickupAreaFocus(false)}
+                                    onChange={handlePickupAreaChange}
+                                />
+                            </View>
+                        </>
+                    )}
+
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
                             style={styles.header}>
@@ -1114,6 +1491,90 @@ const AddShippingDetails = ({ route }) => {
                                 />
                             </TouchableOpacity>
                         </View>
+                    )}
+
+                    {/* Delivery Region, Territory, Area Dropdowns */}
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text style={styles.header}>Delivery Region</Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {deliveryRegionError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryRegionError}</Text> : <></>}
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <Dropdown
+                            style={[styles.dropdownHalf, isDeliveryRegionFocus && { borderColor: '#DDD' }]}
+                            placeholderStyle={styles.placeholderStyle}
+                            selectedTextStyle={styles.selectedTextStyle}
+                            inputSearchStyle={styles.inputSearchStyle}
+                            itemTextStyle={styles.selectedTextStyle}
+                            data={deliveryRegionsData}
+                            maxHeight={300}
+                            labelField="label"
+                            valueField="value"
+                            placeholder={!isDeliveryRegionFocus ? 'Select Delivery Region' : '...'}
+                            searchPlaceholder="Search..."
+                            value={deliveryRegion}
+                            onFocus={() => setIsDeliveryRegionFocus(true)}
+                            onBlur={() => setIsDeliveryRegionFocus(false)}
+                            onChange={handleDeliveryRegionChange}
+                        />
+                    </View>
+
+                    {deliveryRegion && (
+                        <>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text style={styles.header}>Delivery Territory</Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            {deliveryTerritoryError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryTerritoryError}</Text> : <></>}
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                <Dropdown
+                                    style={[styles.dropdownHalf, isDeliveryTerritoryFocus && { borderColor: '#DDD' }]}
+                                    placeholderStyle={styles.placeholderStyle}
+                                    selectedTextStyle={styles.selectedTextStyle}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    itemTextStyle={styles.selectedTextStyle}
+                                    data={deliveryTerritoriesData}
+                                    maxHeight={300}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder={!isDeliveryTerritoryFocus ? 'Select Delivery Territory' : '...'}
+                                    searchPlaceholder="Search..."
+                                    value={deliveryTerritory}
+                                    onFocus={() => setIsDeliveryTerritoryFocus(true)}
+                                    onBlur={() => setIsDeliveryTerritoryFocus(false)}
+                                    onChange={handleDeliveryTerritoryChange}
+                                />
+                            </View>
+                        </>
+                    )}
+
+                    {deliveryTerritory && (
+                        <>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text style={styles.header}>Delivery Area</Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            {deliveryAreaError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryAreaError}</Text> : <></>}
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                <Dropdown
+                                    style={[styles.dropdownHalf, isDeliveryAreaFocus && { borderColor: '#DDD' }]}
+                                    placeholderStyle={styles.placeholderStyle}
+                                    selectedTextStyle={styles.selectedTextStyle}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    itemTextStyle={styles.selectedTextStyle}
+                                    data={deliveryAreasData}
+                                    maxHeight={300}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder={!isDeliveryAreaFocus ? 'Select Delivery Area' : '...'}
+                                    searchPlaceholder="Search..."
+                                    value={deliveryArea}
+                                    onFocus={() => setIsDeliveryAreaFocus(true)}
+                                    onBlur={() => setIsDeliveryAreaFocus(false)}
+                                    onChange={handleDeliveryAreaChange}
+                                />
+                            </View>
+                        </>
                     )}
 
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -1502,6 +1963,17 @@ const AddShippingDetails = ({ route }) => {
                                     <Text style={styles.nameText}>{modalData.sender_name ? modalData.sender_name : modalData.shipper_name}</Text>
                                     <Text style={styles.iconText}>{modalData.pickup_location}</Text>
                                 </View>
+                                {modalData.pickup_region_name && (
+                                    <View style={{ marginTop: 5 }}>
+                                        <Text style={styles.productHeaderText}>Region: <Text style={styles.productHeaderValue}>{modalData.pickup_region_name}</Text></Text>
+                                        {modalData.pickup_territory_name && (
+                                            <Text style={styles.productHeaderText}>Territory: <Text style={styles.productHeaderValue}>{modalData.pickup_territory_name}</Text></Text>
+                                        )}
+                                        {modalData.pickup_area_name && (
+                                            <Text style={styles.productHeaderText}>Area: <Text style={styles.productHeaderValue}>{modalData.pickup_area_name}</Text></Text>
+                                        )}
+                                    </View>
+                                )}
                                 <View
                                     style={{
                                         marginVertical: 10,
@@ -1525,6 +1997,17 @@ const AddShippingDetails = ({ route }) => {
                                     <Text style={styles.nameText}>{modalData.recipient_name}</Text>
                                     <Text style={styles.iconText}>{modalData.delivery_location}</Text>
                                 </View>
+                                {modalData.delivery_region_name && (
+                                    <View style={{ marginTop: 5 }}>
+                                        <Text style={styles.productHeaderText}>Region: <Text style={styles.productHeaderValue}>{modalData.delivery_region_name}</Text></Text>
+                                        {modalData.delivery_territory_name && (
+                                            <Text style={styles.productHeaderText}>Territory: <Text style={styles.productHeaderValue}>{modalData.delivery_territory_name}</Text></Text>
+                                        )}
+                                        {modalData.delivery_area_name && (
+                                            <Text style={styles.productHeaderText}>Area: <Text style={styles.productHeaderValue}>{modalData.delivery_area_name}</Text></Text>
+                                        )}
+                                    </View>
+                                )}
                                 <View
                                     style={{
                                         marginVertical: 10,
