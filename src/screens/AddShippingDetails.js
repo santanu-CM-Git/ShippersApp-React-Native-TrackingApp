@@ -565,35 +565,105 @@ const AddShippingDetails = ({ route }) => {
         setIsDeliveryCurrentLocation(false);
     };
 
-    // Function to reverse geocode coordinates to address
-    const reverseGeocode = async (latitude, longitude) => {
+    // Function to reverse geocode coordinates to address with retry logic
+    const reverseGeocode = async (latitude, longitude, retryCount = 0) => {
+        const MAX_RETRIES = 2;
+        const RETRY_DELAY = 1000; // 1 second
+        
         try {
             if (!latitude || !longitude || isNaN(latitude) || isNaN(longitude)) {
                 console.log('Invalid coordinates for reverse geocode:', latitude, longitude);
-                return null;
+                throw new Error('Invalid coordinates provided for reverse geocoding');
             }
             
             const apiKey = Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS;
             if (!apiKey) {
                 console.log('Google Maps API key not found');
-                return null;
+                throw new Error('Google Maps API key is not configured. Please contact support.');
             }
-            
+
+            console.log('API Key: ', apiKey);
+            console.log('Latitude: ', latitude);
+            console.log('Longitude: ', longitude);
             const response = await axios.get(
                 `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`,
-                { timeout: 10000 }
+                { 
+                    timeout: 20000, // Increased timeout to 20 seconds
+                    headers: {
+                        'Accept': 'application/json',
+                    }
+                }
             );
+            
+            // Check for API errors in response
+            if (response.data && response.data.status) {
+                const status = response.data.status;
+                if (status === 'ZERO_RESULTS') {
+                    throw new Error('No address found for this location. Please try selecting a location manually.');
+                } else if (status === 'OVER_QUERY_LIMIT') {
+                    throw new Error('Google Maps API quota exceeded. Please try again later.');
+                } else if (status === 'REQUEST_DENIED') {
+                    throw new Error('Google Maps API request denied. Please check API key configuration.');
+                } else if (status === 'INVALID_REQUEST') {
+                    throw new Error('Invalid request to Google Maps API. Please try again.');
+                } else if (status !== 'OK') {
+                    throw new Error(`Google Maps API error: ${status}`);
+                }
+            }
             
             if (response.data && response.data.results && response.data.results.length > 0) {
                 return response.data.results[0].formatted_address;
             }
-            return null;
+            
+            throw new Error('No address results returned from Google Maps API');
         } catch (error) {
             console.log('Reverse geocode error:', error);
+            console.log('Error details:', {
+                message: error.message,
+                code: error.code,
+                response: error.response?.status,
+                isNetworkError: error.code === 'ERR_NETWORK' || error.message === 'Network Error'
+            });
+            
+            // Check if it's a network error that we should retry
+            const isNetworkError = error.code === 'ERR_NETWORK' || 
+                                 error.message === 'Network Error' ||
+                                 error.message?.toLowerCase().includes('network error') ||
+                                 (!error.response && error.request);
+            
+            // Retry logic for network errors
+            if (isNetworkError && retryCount < MAX_RETRIES) {
+                console.log(`Retrying reverse geocode (attempt ${retryCount + 1}/${MAX_RETRIES})...`);
+                await new Promise(resolve => setTimeout(resolve, RETRY_DELAY * (retryCount + 1)));
+                return reverseGeocode(latitude, longitude, retryCount + 1);
+            }
+            
             if (error.response) {
                 console.log('Error response:', error.response.data);
+                // If it's an axios error with response, check the status
+                if (error.response.status === 403) {
+                    throw new Error('Google Maps API access denied. Please check API key permissions.');
+                } else if (error.response.status === 429) {
+                    throw new Error('Too many requests to Google Maps API. Please try again later.');
+                }
             }
-            return null;
+            
+            // Handle network errors specifically
+            if (isNetworkError) {
+                throw new Error('Network connection failed. Please check your internet connection and try again.');
+            }
+            
+            // If error already has a message (from our throws above), re-throw it
+            if (error.message && !error.message.includes('timeout') && !error.message.includes('Network')) {
+                throw error;
+            }
+            
+            // Handle timeout errors
+            if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+                throw new Error('Request timeout. Please check your internet connection and try again.');
+            }
+            
+            throw new Error('Failed to get address from location. Please try again.');
         }
     };
 
@@ -636,33 +706,33 @@ const AddShippingDetails = ({ route }) => {
             // Reverse geocode to get address
             const address = await reverseGeocode(latitude, longitude);
             
-            if (address) {
-                // Only update state if component is still mounted
-                if (isMountedRef.current) {
-                    if (type === 'pickup') {
-                        setLocationpickup(address);
-                        setLocationpickupLat(latitude.toString());
-                        setLocationpickupLong(longitude.toString());
-                        setLocationpickupError('');
-                        setIsPickupCurrentLocation(true); // Mark as current location
-                    } else if (type === 'delivery') {
-                        setLocationdelivery(address);
-                        setLocationdeliveryLat(latitude.toString());
-                        setLocationdeliveryLong(longitude.toString());
-                        setLocationdeliveryError('');
-                        setIsDeliveryCurrentLocation(true); // Mark as current location
-                    }
-                    
-                    Toast.show({
-                        type: 'success',
-                        text1: 'Location Updated',
-                        text2: 'Current location has been set',
-                        position: 'top',
-                        topOffset: Platform.OS == 'ios' ? 55 : 20
-                    });
-                }
-            } else {
+            if (!address) {
                 throw new Error('Could not get address for current location');
+            }
+            
+            // Only update state if component is still mounted
+            if (isMountedRef.current) {
+                if (type === 'pickup') {
+                    setLocationpickup(address);
+                    setLocationpickupLat(latitude.toString());
+                    setLocationpickupLong(longitude.toString());
+                    setLocationpickupError('');
+                    setIsPickupCurrentLocation(true); // Mark as current location
+                } else if (type === 'delivery') {
+                    setLocationdelivery(address);
+                    setLocationdeliveryLat(latitude.toString());
+                    setLocationdeliveryLong(longitude.toString());
+                    setLocationdeliveryError('');
+                    setIsDeliveryCurrentLocation(true); // Mark as current location
+                }
+                
+                Toast.show({
+                    type: 'success',
+                    text1: 'Location Updated',
+                    text2: 'Current location has been set',
+                    position: 'top',
+                    topOffset: Platform.OS == 'ios' ? 55 : 20
+                });
             }
         } catch (error) {
             console.log('Get current location error:', error);
