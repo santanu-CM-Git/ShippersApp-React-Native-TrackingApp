@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image } from 'react-native';
 import { createDrawerNavigator } from '@react-navigation/drawer';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { homeImg, contactImg, helpImg, bankDetailsImg, documentImg, capacityImg, reviewImg, earningImg, acceptedOrderImg, completedOrderImg, availabilityImg, driverFillImg, scheduleImg, supportImg, termsImg } from '../utils/Images';
 import CustomDrawer from '../components/CustomDrawer';
 
@@ -20,8 +21,27 @@ import DriverLocation from '../screens/DriverLocation';
 import ScheduledPickUp from '../screens/ScheduledPickUp';
 import OrderScreen from '../screens/OrderScreen';
 import AllAvailableDriver from '../screens/AllAvailableDriver';
+import MapForAllDrivers from '../screens/MapForAllDrivers';
 
 const Drawer = createDrawerNavigator();
+const Stack = createNativeStackNavigator();
+
+const DriversStack = () => {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name="AllAvailableDriver"
+        component={AllAvailableDriver}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MapForAllDrivers"
+        component={MapForAllDrivers}
+        options={{ headerShown: false }}
+      />
+    </Stack.Navigator>
+  );
+};
 
 const AuthStack = () => {
   return (
@@ -86,7 +106,7 @@ const AuthStack = () => {
       /> */}
       <Drawer.Screen
         name="Available Drivers"
-        component={AllAvailableDriver}
+        component={DriversStack}
         options={{
           drawerIcon: ({ color }) => (
             // <Ionicons name="settings-outline" size={22} color={color} />
