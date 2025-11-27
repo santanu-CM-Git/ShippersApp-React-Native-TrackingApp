@@ -113,6 +113,8 @@ const AddShippingDetails = ({ route }) => {
     const [modalData, setModalData] = useState(null);
     const [isGettingLocation, setIsGettingLocation] = useState(false);
     const [locationType, setLocationType] = useState(null); // 'pickup' or 'delivery'
+    const [shippingRate, setShippingRate] = useState(null);
+    const [isCalculatingRate, setIsCalculatingRate] = useState(false);
 
     const headerHeight = useHeaderHeight();
 
@@ -201,7 +203,7 @@ const AddShippingDetails = ({ route }) => {
                     console.log(userInfo, 'cargo-list')
                     const formattedData = userInfo.map(item => ({
                         label: item.name,
-                        value: item.name
+                        value: item.id
                     }));
                     setdataCargo(formattedData)
                     setIsLoading(false);
@@ -214,6 +216,7 @@ const AddShippingDetails = ({ route }) => {
 
     const fetchVehicleType = () => {
         AsyncStorage.getItem('userToken', (err, usertoken) => {
+            console.log('usertoken', usertoken)
             axios.get(`${API_URL}/api/driver/vehicle-list`, {
                 headers: {
                     "Authorization": 'Bearer ' + usertoken,
@@ -796,7 +799,7 @@ const AddShippingDetails = ({ route }) => {
             } else if (!loadcashvalue) {
                 setloadcashvalueError('Please enter load cash value')
             } else {
-                submitToModal()
+                calculateShippingRate()
             }
         } else {
             if (!sendername) {
@@ -840,13 +843,73 @@ const AddShippingDetails = ({ route }) => {
             } else if (!loadcashvalue) {
                 setloadcashvalueError('Please enter load cash value')
             } else {
-                submitToModal()
+                calculateShippingRate()
             }
         }
 
     }
 
-    const submitToModal = () => {
+    const calculateShippingRate = async () => {
+        try {
+            setIsCalculatingRate(true);
+            setShippingRate(null); // Reset previous rate
+            AsyncStorage.getItem('userToken', (err, usertoken) => {
+                const params = {
+                    pickup_lat: locationpickupLat,
+                    pickup_lng: locationpickupLong,
+                    drop_lat: locationdeliveryLat,
+                    drop_lng: locationdeliveryLong,
+                    shipping_type: "shipper",
+                    weight: parseInt(weight, 10),
+                    region_id: parseInt(pickupRegion, 10)
+                };
+
+                console.log('params', params);
+
+                axios.post(`${API_URL}/api/driver/shipper-rate-calculation`, params, {
+                    headers: {
+                        "Authorization": 'Bearer ' + usertoken,
+                        "Content-Type": 'application/json'
+                    },
+                })
+                    .then(res => {
+                        console.log('Shipping rate response:', res.data);
+                        if (res.data.response.status.code === 200) {
+                            const rateData = res.data.response.records;
+                            setShippingRate(rateData);
+                            setIsCalculatingRate(false);
+                            submitToModal(rateData);
+                        } else {
+                            setIsCalculatingRate(false);
+                            Toast.show({
+                                type: 'error',
+                                text1: 'Error',
+                                text2: res.data.response.status.message || 'Failed to calculate shipping rate'
+                            });
+                        }
+                    })
+                    .catch(e => {
+                        console.log('Shipping rate calculation error:', e);
+                        setIsCalculatingRate(false);
+                        Toast.show({
+                            type: 'error',
+                            text1: 'Error',
+                            text2: 'Failed to calculate shipping rate. Please try again.'
+                        });
+                    });
+            });
+        } catch (error) {
+            console.log('Shipping rate calculation error:', error);
+            setIsCalculatingRate(false);
+            Toast.show({
+                type: 'error',
+                text1: 'Error',
+                text2: 'Failed to calculate shipping rate. Please try again.'
+            });
+        }
+    };
+
+    const submitToModal = (rateData = null) => {
         console.log(selectedId1);
         
         // Find selected region, territory, and area names
@@ -856,6 +919,9 @@ const AddShippingDetails = ({ route }) => {
         const selectedDeliveryRegion = deliveryRegionsData.find(item => item.value === deliveryRegion);
         const selectedDeliveryTerritory = deliveryTerritoriesData.find(item => item.value === deliveryTerritory);
         const selectedDeliveryArea = deliveryAreasData.find(item => item.value === deliveryArea);
+        
+        // Use rateData parameter if provided, otherwise fall back to state
+        const shippingRateData = rateData || shippingRate;
         
         const option = {
             "shipping_for": selectedId1 == '1' ? "for_myself" : "for_others",
@@ -895,12 +961,13 @@ const AddShippingDetails = ({ route }) => {
             "delivery_time": deliveryTime,
             "load_cache_value": loadcashvalue,
             "load_photo": LoadPhoto,
-            "payment_term_options": selectedId2
+            "payment_term_options": selectedId2,
+            "shipping_rate": shippingRateData
 
         }
+        console.log('Modal data with shipping rate:', option);
+        console.log('Shipping rate object:', shippingRateData);
         toggleModal(option)
-
-        console.log(option);
 
     }
 
@@ -967,6 +1034,12 @@ const AddShippingDetails = ({ route }) => {
         formData.append("delivery_time", deliveryTime);
         formData.append("load_cache_value", loadcashvalue);
         formData.append("payment_term_options", "Upfront 30% and 70% after pick up");
+        // Add shipping rate price if available
+        if (shippingRate && shippingRate.price) {
+            formData.append("total_amount", shippingRate.price);
+        } else if (modalData && modalData.shipping_rate && modalData.shipping_rate.price) {
+            formData.append("total_amount", modalData.shipping_rate.price);
+        }
         // formData.append("load_photo", {
         //     uri: LoadPhoto.uri,
         //     name: "photo.jpg",
@@ -1005,7 +1078,7 @@ const AddShippingDetails = ({ route }) => {
                             position: 'top',
                             topOffset: Platform.OS == 'ios' ? 55 : 20
                         });
-                        navigation.navigate('OrderScreen', { pageFrom: 'PendingShipment' })
+                        navigation.navigate('OrderScreen', { pageFrom: 'AcceptedShipping' })
                     } else {
                         Alert.alert('Oops..', "Something went wrong", [
                             {
@@ -1995,7 +2068,12 @@ const AddShippingDetails = ({ route }) => {
 
             </ScrollView>
             <View style={styles.buttonwrapper}>
-                <CustomButton label={"Request Pick Up"} buttonIcon={false} onPress={() => updateProfile()} />
+                <CustomButton 
+                    label={isCalculatingRate ? "Calculating Rate..." : "Request Pick Up"} 
+                    buttonIcon={false} 
+                    onPress={() => !isCalculatingRate && updateProfile()} 
+                    buttonColor={isCalculatingRate ? 'gray' : null}
+                />
             </View>
             {/* </KeyboardAwareScrollView> */}
             <Modal isVisible={isModalVisible}>
@@ -2017,7 +2095,7 @@ const AddShippingDetails = ({ route }) => {
                                 borderBottomWidth: StyleSheet.hairlineWidth + 3,
                             }}
                         />
-                        <View style={{ padding: 5 }}>
+                        <ScrollView style={{ padding: 5 }}>
                             <>
                                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                                     <Text style={styles.locationheader}>Pickup Location :</Text>
@@ -2091,8 +2169,21 @@ const AddShippingDetails = ({ route }) => {
                                 <Text style={styles.productHeaderText}>Weight: <Text style={styles.productHeaderValue}>{modalData.weight} KG</Text></Text>
                                 <Text style={styles.productHeaderText}>Dimensions: <Text style={styles.productHeaderValue}>{modalData.dimension_l} Ft X {modalData.dimension_b} Ft </Text></Text>
                                 <Text style={styles.productHeaderText}>Load Cash Value: <Text style={styles.productHeaderValue}>₵{modalData.load_cache_value}</Text></Text>
+                                {modalData.shipping_rate && modalData.shipping_rate.price && (
+                                    <>
+                                        <View
+                                            style={{
+                                                marginVertical: 10,
+                                                borderBottomColor: '#F3F3F3',
+                                                borderBottomWidth: StyleSheet.hairlineWidth + 3,
+                                            }}
+                                        />
+                                        <Text style={styles.locationheader}>Shipping Rate</Text>
+                                        <Text style={styles.productHeaderText}>Price: <Text style={styles.productHeaderValue}>₵{modalData.shipping_rate.price}</Text></Text>
+                                    </>
+                                )}
                             </>
-                        </View>
+                        </ScrollView>
                         <View style={{ marginTop: 10, marginBottom: -responsiveHeight(2) }}>
                             <CustomButton label={"Submit Request"} buttonIcon={false} onPress={() => finalSubmit()} />
                         </View>
