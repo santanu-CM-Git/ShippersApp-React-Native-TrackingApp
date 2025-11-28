@@ -383,13 +383,13 @@ const MapForAllDrivers = ({ route }) => {
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Image source={pointerImg} style={styles.iconImage} tintColor={'#3F709E'} />
-          <Text style={{ color: '#3F709E', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(1.7), }}>
+          <Text style={{ color: '#3F709E', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(1.7),width: responsiveWidth(20) }}>
             {(getDistanceFromLocation({ lat: currentLat, lng: currentLong }, { lat: item.latitude, lng: item.longitude })).toFixed(2)} KM Away
           </Text>
         </View>
       </View>
       
-      <View style={{ justifyContent: 'center', padding: 10, marginBottom: 10 }}>
+      <View style={{ justifyContent: 'center', padding: 10, marginBottom: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
           <Image source={addressImg} style={{ width: 15, height: 15, marginRight: 8 }} tintColor={'#339999'} />
           <Text style={{ color: '#949494', fontFamily: 'Outfit-Regular', fontSize: responsiveFontSize(1.7), flex: 1 }} numberOfLines={2} ellipsizeMode='tail'>
@@ -398,7 +398,7 @@ const MapForAllDrivers = ({ route }) => {
         </View>
       </View>
 
-      <View style={{ paddingHorizontal: 10, marginBottom: 10 }}>
+      <View style={{ paddingHorizontal: 10, marginBottom: 1 }}>
         {item.phone && (
           <TouchableOpacity 
             onPress={() => makeCall(item.phone)}
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     borderColor: '#ddd',
     backgroundColor: '#fff',
     width: responsiveWidth(78),
-    height: responsiveHeight(25),
+    height: responsiveHeight(28),
     borderRadius: 10
   },
   tableRow1: {
