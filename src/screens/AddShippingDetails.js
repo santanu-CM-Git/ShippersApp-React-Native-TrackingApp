@@ -868,7 +868,7 @@ const AddShippingDetails = ({ route }) => {
 
                 axios.post(`${API_URL}/api/driver/shipper-rate-calculation`, params, {
                     headers: {
-                        "Authorization": 'Bearer ' + usertoken,
+                        //"Authorization": 'Bearer ' + usertoken,
                         "Content-Type": 'application/json'
                     },
                 })
