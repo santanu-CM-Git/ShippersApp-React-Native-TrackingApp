@@ -855,13 +855,15 @@ const AddShippingDetails = ({ route }) => {
             setShippingRate(null); // Reset previous rate
             AsyncStorage.getItem('userToken', (err, usertoken) => {
                 const params = {
-                    pickup_lat: locationpickupLat,
-                    pickup_lng: locationpickupLong,
-                    drop_lat: locationdeliveryLat,
-                    drop_lng: locationdeliveryLong,
+                    // pickup_lat: locationpickupLat,
+                    // pickup_lng: locationpickupLong,
+                    // drop_lat: locationdeliveryLat,
+                    // drop_lng: locationdeliveryLong,
                     shipping_type: "shipper",
                     weight: parseInt(weight, 10),
-                    region_id: parseInt(pickupRegion, 10)
+                    region_id: parseInt(pickupRegion, 10),
+                    pickup_area:parseInt(pickupArea, 10),
+                    delivery_area:parseInt(deliveryArea, 10),
                 };
 
                 console.log('params', params);
