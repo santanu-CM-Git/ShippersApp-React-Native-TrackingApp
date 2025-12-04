@@ -271,6 +271,9 @@ const Accepted = () => {
                     </View>
                   </>
                 </View>
+                <View style={styles.paymentMessageContainer}>
+                  <Text style={styles.paymentMessageText}>Please make first payment to get assign by driver</Text>
+                </View>
                 {/* <View style={styles.tableFooterRow1}>
                   <View style={styles.cellFootermain}>
                     <TouchableOpacity onPress={() => fetchInvoice(item?.order_id)}>
@@ -925,5 +928,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#F6F6F6',
     borderBottomRightRadius: 10,
     borderBottomLeftRadius: 10
+  },
+  paymentMessageContainer: {
+    backgroundColor: '#FFF3CD',
+    padding: 12,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    borderRadius: 8,
+    borderLeftWidth: 4,
+    borderLeftColor: '#FFC107',
+  },
+  paymentMessageText: {
+    color: '#856404',
+    fontFamily: 'Outfit-Medium',
+    fontSize: responsiveFontSize(1.7),
+    textAlign: 'center',
   },
 });
