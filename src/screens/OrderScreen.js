@@ -716,12 +716,27 @@ const OrderScreen = ({ route }) => {
   const [location, setLocation] = useState(null);
   const [error, setError] = useState(null);
 
+  const tabBarOptions = {
+    first: {
+      labelStyle: { textTransform: 'capitalize', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(1.7) }
+    },
+    second: {
+      labelStyle: { textTransform: 'capitalize', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(1.7) }
+    },
+    third: {
+      labelStyle: { textTransform: 'capitalize', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(1.7) }
+    },
+    forth: {
+      labelStyle: { textTransform: 'capitalize', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(1.7) }
+    }
+  };
+
   const renderTabBar = (props) => (
     <TabBar
       {...props}
+      options={tabBarOptions}
       indicatorStyle={{ backgroundColor: '#339999', marginHorizontal: responsiveWidth(2), width: 85, }}
       style={{ backgroundColor: '#FFFFFF' }}
-      labelStyle={{ textTransform: 'capitalize', fontFamily: 'Outfit-Medium', fontSize: responsiveFontSize(1.4) }}
       activeColor='#339999'
       inactiveColor='#9FA4A8'
     />
