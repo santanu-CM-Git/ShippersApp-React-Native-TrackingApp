@@ -115,6 +115,19 @@ const Pending = () => {
                   <View style={{ justifyContent: 'center', }}>
                     <Text style={styles.nameText}>{item?.pickup_location?.shipping_for == 'for_myself' ? item?.pickup_location?.shipper_name : item?.pickup_location?.sender_name}</Text>
                     <Text style={styles.iconText}>{item?.pickup_location?.pickup_location}</Text>
+                    {(item?.other?.pickup_region || item?.other?.pickup_territory || item?.other?.pickup_area) && (
+                      <View style={{ flexDirection: 'row', marginTop: 5, flexWrap: 'wrap' }}>
+                        {item?.other?.pickup_region && (
+                          <Text style={styles.regionText}>Region: {item?.other?.pickup_region}</Text>
+                        )}
+                        {item?.other?.pickup_territory && (
+                          <Text style={styles.regionText}> | Territory: {item?.other?.pickup_territory}</Text>
+                        )}
+                        {item?.other?.pickup_area && (
+                          <Text style={styles.regionText}> | Area: {item?.other?.pickup_area}</Text>
+                        )}
+                      </View>
+                    )}
                   </View>
                   <View
                     style={{
@@ -138,6 +151,19 @@ const Pending = () => {
                   <View style={{ justifyContent: 'center', }}>
                     <Text style={styles.nameText}>{item?.delivery_location?.recipient_name}</Text>
                     <Text style={styles.iconText}>{item?.delivery_location?.delivery_location}</Text>
+                    {(item?.other?.delivery_region || item?.other?.delivery_territory || item?.other?.delivery_area) && (
+                      <View style={{ flexDirection: 'row', marginTop: 5, flexWrap: 'wrap' }}>
+                        {item?.other?.delivery_region && (
+                          <Text style={styles.regionText}>Region: {item?.other?.delivery_region}</Text>
+                        )}
+                        {item?.other?.delivery_territory && (
+                          <Text style={styles.regionText}> | Territory: {item?.other?.delivery_territory}</Text>
+                        )}
+                        {item?.other?.delivery_area && (
+                          <Text style={styles.regionText}> | Area: {item?.other?.delivery_area}</Text>
+                        )}
+                      </View>
+                    )}
                   </View>
                 </>
 
@@ -245,6 +271,19 @@ const Accepted = () => {
                     <View style={{ justifyContent: 'center', }}>
                       <Text style={styles.nameText}>{item?.pickup_location?.shipping_for == 'for_myself' ? item?.pickup_location?.shipper_name : item?.pickup_location?.sender_name}</Text>
                       <Text style={styles.iconText}>{item?.pickup_location?.pickup_location}</Text>
+                      {(item?.other?.pickup_region || item?.other?.pickup_territory || item?.other?.pickup_area) && (
+                        <View style={{ flexDirection: 'row', marginTop: 5, flexWrap: 'wrap' }}>
+                          {item?.other?.pickup_region && (
+                            <Text style={styles.regionText}>Region: {item?.other?.pickup_region}</Text>
+                          )}
+                          {item?.other?.pickup_territory && (
+                            <Text style={styles.regionText}> | Territory: {item?.other?.pickup_territory}</Text>
+                          )}
+                          {item?.other?.pickup_area && (
+                            <Text style={styles.regionText}> | Area: {item?.other?.pickup_area}</Text>
+                          )}
+                        </View>
+                      )}
                     </View>
                     <View
                       style={{
@@ -268,6 +307,19 @@ const Accepted = () => {
                     <View style={{ justifyContent: 'center', }}>
                       <Text style={styles.nameText}>{item?.delivery_location?.recipient_name}</Text>
                       <Text style={styles.iconText}>{item?.delivery_location?.delivery_location}</Text>
+                      {(item?.other?.delivery_region || item?.other?.delivery_territory || item?.other?.delivery_area) && (
+                        <View style={{ flexDirection: 'row', marginTop: 5, flexWrap: 'wrap' }}>
+                          {item?.other?.delivery_region && (
+                            <Text style={styles.regionText}>Region: {item?.other?.delivery_region}</Text>
+                          )}
+                          {item?.other?.delivery_territory && (
+                            <Text style={styles.regionText}> | Territory: {item?.other?.delivery_territory}</Text>
+                          )}
+                          {item?.other?.delivery_area && (
+                            <Text style={styles.regionText}> | Area: {item?.other?.delivery_area}</Text>
+                          )}
+                        </View>
+                      )}
                     </View>
                   </>
                 </View>
@@ -387,6 +439,19 @@ const Scheduled = () => {
                     <View style={{ justifyContent: 'center', }}>
                       <Text style={styles.nameText}>{item?.pickup_location?.shipping_for == 'for_myself' ? item?.pickup_location?.shipper_name : item?.pickup_location?.sender_name}</Text>
                       <Text style={styles.iconText}>{item?.pickup_location?.pickup_location}</Text>
+                      {(item?.other?.pickup_region || item?.other?.pickup_territory || item?.other?.pickup_area) && (
+                        <View style={{ flexDirection: 'row', marginTop: 5, flexWrap: 'wrap' }}>
+                          {item?.other?.pickup_region && (
+                            <Text style={styles.regionText}>Region: {item?.other?.pickup_region}</Text>
+                          )}
+                          {item?.other?.pickup_territory && (
+                            <Text style={styles.regionText}> | Territory: {item?.other?.pickup_territory}</Text>
+                          )}
+                          {item?.other?.pickup_area && (
+                            <Text style={styles.regionText}> | Area: {item?.other?.pickup_area}</Text>
+                          )}
+                        </View>
+                      )}
                     </View>
                     <View
                       style={{
@@ -410,6 +475,19 @@ const Scheduled = () => {
                     <View style={{ justifyContent: 'center', }}>
                       <Text style={styles.nameText}>{item?.delivery_location?.recipient_name}</Text>
                       <Text style={styles.iconText}>{item?.delivery_location?.delivery_location}</Text>
+                      {(item?.other?.delivery_region || item?.other?.delivery_territory || item?.other?.delivery_area) && (
+                        <View style={{ flexDirection: 'row', marginTop: 5, flexWrap: 'wrap' }}>
+                          {item?.other?.delivery_region && (
+                            <Text style={styles.regionText}>Region: {item?.other?.delivery_region}</Text>
+                          )}
+                          {item?.other?.delivery_territory && (
+                            <Text style={styles.regionText}> | Territory: {item?.other?.delivery_territory}</Text>
+                          )}
+                          {item?.other?.delivery_area && (
+                            <Text style={styles.regionText}> | Area: {item?.other?.delivery_area}</Text>
+                          )}
+                        </View>
+                      )}
                     </View>
                   </>
 
@@ -581,6 +659,19 @@ const Completed = () => {
                   <View style={{ justifyContent: 'center', }}>
                     <Text style={styles.nameText}>{item?.pickup_location?.shipping_for == 'for_myself' ? item?.pickup_location?.shipper_name : item?.pickup_location?.sender_name}</Text>
                     <Text style={styles.iconText}>{item?.pickup_location?.pickup_location}</Text>
+                    {(item?.other?.pickup_region || item?.other?.pickup_territory || item?.other?.pickup_area) && (
+                      <View style={{ flexDirection: 'row', marginTop: 5, flexWrap: 'wrap' }}>
+                        {item?.other?.pickup_region && (
+                          <Text style={styles.regionText}>Region: {item?.other?.pickup_region}</Text>
+                        )}
+                        {item?.other?.pickup_territory && (
+                          <Text style={styles.regionText}> | Territory: {item?.other?.pickup_territory}</Text>
+                        )}
+                        {item?.other?.pickup_area && (
+                          <Text style={styles.regionText}> | Area: {item?.other?.pickup_area}</Text>
+                        )}
+                      </View>
+                    )}
                   </View>
                   <View
                     style={{
@@ -604,6 +695,19 @@ const Completed = () => {
                   <View style={{ justifyContent: 'center', }}>
                     <Text style={styles.nameText}>{item?.delivery_location?.recipient_name}</Text>
                     <Text style={styles.iconText}>{item?.delivery_location?.delivery_location}</Text>
+                    {(item?.other?.delivery_region || item?.other?.delivery_territory || item?.other?.delivery_area) && (
+                      <View style={{ flexDirection: 'row', marginTop: 5, flexWrap: 'wrap' }}>
+                        {item?.other?.delivery_region && (
+                          <Text style={styles.regionText}>Region: {item?.other?.delivery_region}</Text>
+                        )}
+                        {item?.other?.delivery_territory && (
+                          <Text style={styles.regionText}> | Territory: {item?.other?.delivery_territory}</Text>
+                        )}
+                        {item?.other?.delivery_area && (
+                          <Text style={styles.regionText}> | Area: {item?.other?.delivery_area}</Text>
+                        )}
+                      </View>
+                    )}
                   </View>
                 </>
               </View>
@@ -958,5 +1062,10 @@ const styles = StyleSheet.create({
     fontFamily: 'Outfit-Medium',
     fontSize: responsiveFontSize(1.7),
     textAlign: 'center',
+  },
+  regionText: {
+    color: '#666666',
+    fontFamily: 'Outfit-Regular',
+    fontSize: responsiveFontSize(1.6),
   },
 });

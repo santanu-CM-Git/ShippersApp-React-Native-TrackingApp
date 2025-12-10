@@ -218,6 +218,19 @@ const LoadStatus = ({ route }) => {
                             <View style={{ justifyContent: 'center', }}>
                                 <Text style={styles.nameText}>{allShipmentList?.pickup_location?.shipping_for == 'for_myself' ? allShipmentList?.pickup_location?.shipper_name : allShipmentList?.pickup_location?.sender_name}</Text>
                                 <Text style={styles.iconText}>{allShipmentList?.pickup_location?.pickup_location}</Text>
+                                {(allShipmentList?.other?.pickup_region || allShipmentList?.other?.pickup_territory || allShipmentList?.other?.pickup_area) && (
+                                    <View style={{ flexDirection: 'row', marginTop: 5, flexWrap: 'wrap' }}>
+                                        {allShipmentList?.other?.pickup_region && (
+                                            <Text style={styles.regionText}>Region: {allShipmentList?.other?.pickup_region}</Text>
+                                        )}
+                                        {allShipmentList?.other?.pickup_territory && (
+                                            <Text style={styles.regionText}> | Territory: {allShipmentList?.other?.pickup_territory}</Text>
+                                        )}
+                                        {allShipmentList?.other?.pickup_area && (
+                                            <Text style={styles.regionText}> | Area: {allShipmentList?.other?.pickup_area}</Text>
+                                        )}
+                                    </View>
+                                )}
                             </View>
                             <View
                                 style={{
@@ -241,6 +254,19 @@ const LoadStatus = ({ route }) => {
                             <View style={{ justifyContent: 'center', }}>
                                 <Text style={styles.nameText}>{allShipmentList?.delivery_location?.recipient_name}</Text>
                                 <Text style={styles.iconText}>{allShipmentList?.delivery_location?.delivery_location}</Text>
+                                {(allShipmentList?.other?.delivery_region || allShipmentList?.other?.delivery_territory || allShipmentList?.other?.delivery_area) && (
+                                    <View style={{ flexDirection: 'row', marginTop: 5, flexWrap: 'wrap' }}>
+                                        {allShipmentList?.other?.delivery_region && (
+                                            <Text style={styles.regionText}>Region: {allShipmentList?.other?.delivery_region}</Text>
+                                        )}
+                                        {allShipmentList?.other?.delivery_territory && (
+                                            <Text style={styles.regionText}> | Territory: {allShipmentList?.other?.delivery_territory}</Text>
+                                        )}
+                                        {allShipmentList?.other?.delivery_area && (
+                                            <Text style={styles.regionText}> | Area: {allShipmentList?.other?.delivery_area}</Text>
+                                        )}
+                                    </View>
+                                )}
                             </View>
                             <View
                                 style={{
@@ -524,5 +550,10 @@ const styles = StyleSheet.create({
         fontSize: responsiveFontSize(2),
         color: '#000000',
         fontFamily: 'Outfit-Medium',
+    },
+    regionText: {
+        color: '#666666',
+        fontFamily: 'Outfit-Regular',
+        fontSize: responsiveFontSize(1.6),
     },
 });
