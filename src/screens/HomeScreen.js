@@ -280,9 +280,13 @@ export default function HomeScreen({  }) {
   return (
     <SafeAreaView style={styles.Container}>
       <CustomHeader commingFrom={'Home'} onPress={() => navigation.navigate('Notification')} onPressProfile={() => navigation.navigate('Profile')} />
-      <ScrollView style={styles.wrapper} refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#339999" colors={['#339999']} />
-      }>
+      <ScrollView 
+        style={styles.wrapper} 
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#339999" colors={['#339999']} />
+        }>
         {notificationStatus ?
           <View style={styles.warningPopup}>
             <Image source={infoImg} style={[styles.iconImage, { marginRight: responsiveWidth(3) }]} tintColor={'#2F2F2F'} />
@@ -294,120 +298,105 @@ export default function HomeScreen({  }) {
             </TouchableOpacity>
           </View>
           : <></>}
+        
+        {/* Hero Section */}
         <View style={styles.shippingView}>
-          <Text style={styles.shippingViewHeader}>Ship anything anywhere</Text>
-          <Text style={styles.shippingViewHeader2}>Reliable delivery solutions to get anything you need, wherever it needs to go</Text>
-          <TouchableOpacity onPress={() => navigation.navigate('AddShippingDetails')}>
-            <View style={styles.shippingButtonView}>
-              <Text style={styles.shippingButtonText}>Upload Shipping Details</Text>
-            </View>
-          </TouchableOpacity>
+          <View style={styles.shippingContent}>
+            <Text style={styles.shippingViewHeader}>Ship anything anywhere</Text>
+            <Text style={styles.shippingViewHeader2}>Reliable delivery solutions to get anything you need, wherever it needs to go</Text>
+            <TouchableOpacity 
+              onPress={() => navigation.navigate('AddShippingDetails')}
+              activeOpacity={0.8}
+            >
+              <View style={styles.shippingButtonView}>
+                <Text style={styles.shippingButtonText}>Upload Shipping Details</Text>
+                <Icon name="arrow-right" size={20} color="#FFFFFF" style={{ marginLeft: 8 }} />
+              </View>
+            </TouchableOpacity>
+          </View>
         </View>
-        <View
-          style={{
-            marginVertical: 10,
-            borderBottomColor: '#F3F3F3',
-            borderBottomWidth: StyleSheet.hairlineWidth + 3,
-          }}
-        />
-        <View style={{ marginBottom: responsiveHeight(15) }}>
-          <View style={{ marginTop: responsiveHeight(1) }}>
+
+        {/* Quick Actions Section */}
+        <View style={styles.quickActionsContainer}>
+          <View style={styles.sectionHeader}>
             <Text style={styles.dashboardHeader}>Quick Actions</Text>
+            <View style={styles.headerUnderline} />
           </View>
-          {/* <View style={{ width: responsiveWidth(40), position: 'absolute', top: -10, right: 0, padding: 10 }}>
-            <Dropdown
-              style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
-              placeholderStyle={styles.placeholderStyle}
-              selectedTextStyle={styles.selectedTextStyle}
-              inputSearchStyle={styles.inputSearchStyle}
-              itemTextStyle={styles.selectedTextStyle}
-              data={data}
-              //search
-              maxHeight={300}
-              labelField="label"
-              valueField="value"
-              placeholder={!isFocus ? 'Select item' : '...'}
-              searchPlaceholder="Search..."
-              value={value}
-              onFocus={() => setIsFocus(true)}
-              onBlur={() => setIsFocus(false)}
-              onChange={item => {
-                //setValue(item.value);
-                if (item.value == '2') {
-                  setValue('2');
-                  toggleModal()
-                } else if (item.value == '1') {
-                  console.log(item.value, 'jjjjjj')
-                  setValue('1');
-                  fetchData(item.value)
-                }
-                setIsFocus(false);
-              }}
-            />
-          </View> */}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 15, marginBottom: 10 }}>
-            <TouchableOpacity onPress={() => navigation.navigate('OrderScreen', { pageFrom: 'ScheduledShipping' })}>
-              <View style={styles.firstCardView}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',width: responsiveWidth(35), }}>
-                  <Image source={scheduledPickUpImg} style={styles.imageStyle} />
-                  <View style={{ height: 30, width: 60, borderRadius: 50 / 1, backgroundColor: '#3A3232', justifyContent: 'center', alignItems: 'center', }}>
-                    <Text style={styles.secondCardSubText}>{noOfSchedulePickup}</Text>
+          
+          <View style={styles.cardsGrid}>
+            <TouchableOpacity 
+              onPress={() => navigation.navigate('OrderScreen', { pageFrom: 'ScheduledShipping' })}
+              activeOpacity={0.7}
+              style={styles.cardTouchable}
+            >
+              <View style={[styles.actionCard, styles.scheduledCard]}>
+                <View style={styles.cardHeader}>
+                  <View style={[styles.iconContainer, styles.scheduledIconBg]}>
+                    <Image source={scheduledPickUpImg} style={styles.cardIcon} />
+                  </View>
+                  <View style={[styles.badgeContainer, styles.scheduledBadge]}>
+                    <Text style={styles.badgeText}>{noOfSchedulePickup}</Text>
                   </View>
                 </View>
-                <Text style={styles.firstCardText}>Scheduled Pick Up</Text>
+                <Text style={[styles.cardTitle, styles.scheduledText]}>Scheduled Pick Up</Text>
+                <Text style={styles.cardSubtitle}>View scheduled shipments</Text>
               </View>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('ShipmentTracking')}>
-              {/* <View style={styles.firstCardView}>
-                <View style={{ height: 50, width: 50, borderRadius: 50 / 2, backgroundColor: '#FFCB45', justifyContent: 'center', alignItems: 'center', marginBottom: 10 }}>
-                  <Text style={styles.secondCardSubText}>{noOfLoadinTransit}</Text>
-                </View>
-                <Text style={styles.secondCardText}>Load In Transit</Text>
-              </View> */}
-               <View style={styles.firstCardView}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',width: responsiveWidth(35), }}>
-                  <Image source={loadInTransitImg} style={styles.imageStyle} />
-                  <View style={{ height: 30, width: 60, borderRadius: 50 / 1, backgroundColor: '#3A3232', justifyContent: 'center', alignItems: 'center', }}>
-                    <Text style={styles.secondCardSubText}>{noOfLoadinTransit}</Text>
+
+            <TouchableOpacity 
+              onPress={() => navigation.navigate('ShipmentTracking')}
+              activeOpacity={0.7}
+              style={styles.cardTouchable}
+            >
+              <View style={[styles.actionCard, styles.transitCard]}>
+                <View style={styles.cardHeader}>
+                  <View style={[styles.iconContainer, styles.transitIconBg]}>
+                    <Image source={loadInTransitImg} style={styles.cardIcon} />
+                  </View>
+                  <View style={[styles.badgeContainer, styles.transitBadge]}>
+                    <Text style={styles.badgeText}>{noOfLoadinTransit}</Text>
                   </View>
                 </View>
-                <Text style={styles.secondCardText}>Load In Transit</Text>
+                <Text style={[styles.cardTitle, styles.transitText]}>Load In Transit</Text>
+                <Text style={styles.cardSubtitle}>Track active shipments</Text>
               </View>
             </TouchableOpacity>
-          </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10, marginBottom: 10 }}>
-            <TouchableOpacity onPress={() => navigation.navigate('OrderScreen', { pageFrom: 'completedShipping' })}>
-              {/* <View style={styles.firstCardView}>
-                <View style={{ height: 50, width: 50, borderRadius: 50 / 2, backgroundColor: '#3F709E', justifyContent: 'center', alignItems: 'center', marginBottom: 10 }}>
-                  <Text style={styles.secondCardSubText}>{noOfCompletedShipping}</Text>
-                </View>
-                <Text style={styles.thirdCardText}>Completed Shipping</Text>
-              </View> */}
-               <View style={styles.firstCardView}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',width: responsiveWidth(35), }}>
-                  <Image source={completedShippingImg} style={styles.imageStyle} />
-                  <View style={{ height: 30, width: 60, borderRadius: 50 / 1, backgroundColor: '#3A3232', justifyContent: 'center', alignItems: 'center', }}>
-                    <Text style={styles.secondCardSubText}>{noOfCompletedShipping}</Text>
+
+            <TouchableOpacity 
+              onPress={() => navigation.navigate('OrderScreen', { pageFrom: 'completedShipping' })}
+              activeOpacity={0.7}
+              style={styles.cardTouchable}
+            >
+              <View style={[styles.actionCard, styles.completedCard]}>
+                <View style={styles.cardHeader}>
+                  <View style={[styles.iconContainer, styles.completedIconBg]}>
+                    <Image source={completedShippingImg} style={styles.cardIcon} />
+                  </View>
+                  <View style={[styles.badgeContainer, styles.completedBadge]}>
+                    <Text style={styles.badgeText}>{noOfCompletedShipping}</Text>
                   </View>
                 </View>
-                <Text style={styles.thirdCardText}>Completed Shipping</Text>
+                <Text style={[styles.cardTitle, styles.completedText]}>Completed Shipping</Text>
+                <Text style={styles.cardSubtitle}>View completed orders</Text>
               </View>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('DecliendShipment')}>
-              {/* <View style={styles.firstCardView}>
-                <View style={{ height: 50, width: 50, borderRadius: 50 / 2, backgroundColor: '#EB0000', justifyContent: 'center', alignItems: 'center', marginBottom: 10 }}>
-                  <Text style={styles.secondCardSubText}>{noOfDecliendShipping}</Text>
-                </View>
-                <Text style={styles.forthCardText}>Declined Shipping</Text>
-              </View> */}
-               <View style={styles.firstCardView}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',width: responsiveWidth(35), }}>
-                  <Image source={declinedShippingImg} style={styles.imageStyle} />
-                  <View style={{ height: 30, width: 60, borderRadius: 50 / 1, backgroundColor: '#3A3232', justifyContent: 'center', alignItems: 'center', }}>
-                    <Text style={styles.secondCardSubText}>{noOfDecliendShipping}</Text>
+
+            <TouchableOpacity 
+              onPress={() => navigation.navigate('DecliendShipment')}
+              activeOpacity={0.7}
+              style={styles.cardTouchable}
+            >
+              <View style={[styles.actionCard, styles.declinedCard]}>
+                <View style={styles.cardHeader}>
+                  <View style={[styles.iconContainer, styles.declinedIconBg]}>
+                    <Image source={declinedShippingImg} style={styles.cardIcon} />
+                  </View>
+                  <View style={[styles.badgeContainer, styles.declinedBadge]}>
+                    <Text style={styles.badgeText}>{noOfDecliendShipping}</Text>
                   </View>
                 </View>
-                <Text style={styles.forthCardText}>Declined Shipping</Text>
+                <Text style={[styles.cardTitle, styles.declinedText]}>Declined Shipping</Text>
+                <Text style={styles.cardSubtitle}>Review declined orders</Text>
               </View>
             </TouchableOpacity>
           </View>
@@ -469,18 +458,224 @@ export default function HomeScreen({  }) {
 const styles = StyleSheet.create({
   Container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#F8F9FA',
     paddingTop: responsiveHeight(1)
   },
   wrapper: {
-    padding: 20,
-    //marginBottom: responsiveHeight(12)
+    padding: responsiveWidth(5),
+  },
+  scrollContent: {
+    paddingBottom: responsiveHeight(15), // Extra padding to prevent content from going under bottom tab bar
+  },
+  // Hero Section Styles
+  shippingView: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    marginBottom: responsiveHeight(2.5),
+    padding: responsiveWidth(5),
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 12,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+    borderWidth: 1,
+    borderColor: '#E8F5F5',
+  },
+  shippingContent: {
+    flexDirection: 'column',
+  },
+  shippingViewHeader: {
+    color: '#1A1A1A',
+    fontFamily: 'Outfit-Bold',
+    fontSize: responsiveFontSize(2.8),
+    marginBottom: responsiveHeight(1),
+    lineHeight: responsiveFontSize(3.5),
+  },
+  shippingViewHeader2: {
+    color: '#6B7280',
+    fontFamily: 'Outfit-Regular',
+    fontSize: responsiveFontSize(1.9),
+    marginBottom: responsiveHeight(2),
+    lineHeight: responsiveFontSize(2.5),
+  },
+  shippingButtonView: {
+    backgroundColor: '#339999',
+    height: responsiveHeight(6),
+    width: responsiveWidth(70),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 12,
+    flexDirection: 'row',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#339999',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 6,
+      },
+    }),
+  },
+  shippingButtonText: {
+    color: '#FFFFFF',
+    fontFamily: 'Outfit-SemiBold',
+    fontSize: responsiveFontSize(2.1),
+  },
+  // Quick Actions Section
+  quickActionsContainer: {
+    marginBottom: responsiveHeight(2),
+  },
+  sectionHeader: {
+    marginBottom: responsiveHeight(2.5),
   },
   dashboardHeader: {
-    color: '#2F2F2F',
-    fontFamily: 'Outfit-Medium',
-    fontSize: responsiveFontSize(2.5)
+    color: '#1A1A1A',
+    fontFamily: 'Outfit-Bold',
+    fontSize: responsiveFontSize(2.6),
+    marginBottom: responsiveHeight(0.5),
   },
+  headerUnderline: {
+    width: responsiveWidth(12),
+    height: 3,
+    backgroundColor: '#339999',
+    borderRadius: 2,
+    marginTop: responsiveHeight(0.5),
+  },
+  cardsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  cardTouchable: {
+    width: responsiveWidth(43),
+    marginBottom: responsiveHeight(2),
+  },
+  actionCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: responsiveWidth(4),
+    minHeight: responsiveHeight(18),
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 3,
+      },
+    }),
+    borderWidth: 1,
+  },
+  scheduledCard: {
+    borderColor: '#E0F2F2',
+    borderLeftWidth: 4,
+    borderLeftColor: '#339999',
+  },
+  transitCard: {
+    borderColor: '#FFF4E0',
+    borderLeftWidth: 4,
+    borderLeftColor: '#FFCB45',
+  },
+  completedCard: {
+    borderColor: '#E0F0FF',
+    borderLeftWidth: 4,
+    borderLeftColor: '#47709C',
+  },
+  declinedCard: {
+    borderColor: '#FFE5E5',
+    borderLeftWidth: 4,
+    borderLeftColor: '#EB0000',
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: responsiveHeight(1.5),
+  },
+  iconContainer: {
+    width: responsiveWidth(12),
+    height: responsiveWidth(12),
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scheduledIconBg: {
+    backgroundColor: '#E6F7F7',
+  },
+  transitIconBg: {
+    backgroundColor: '#FFF8E6',
+  },
+  completedIconBg: {
+    backgroundColor: '#E6F0FF',
+  },
+  declinedIconBg: {
+    backgroundColor: '#FFE6E6',
+  },
+  cardIcon: {
+    height: responsiveHeight(5),
+    width: responsiveWidth(8),
+    resizeMode: 'contain',
+  },
+  badgeContainer: {
+    minWidth: responsiveWidth(12),
+    height: responsiveHeight(3.5),
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: responsiveWidth(2),
+  },
+  scheduledBadge: {
+    backgroundColor: '#339999',
+  },
+  transitBadge: {
+    backgroundColor: '#FFCB45',
+  },
+  completedBadge: {
+    backgroundColor: '#47709C',
+  },
+  declinedBadge: {
+    backgroundColor: '#EB0000',
+  },
+  badgeText: {
+    color: '#FFFFFF',
+    fontFamily: 'Outfit-Bold',
+    fontSize: responsiveFontSize(1.8),
+  },
+  cardTitle: {
+    fontFamily: 'Outfit-Bold',
+    fontSize: responsiveFontSize(2),
+    marginBottom: responsiveHeight(0.5),
+    lineHeight: responsiveFontSize(2.5),
+  },
+  scheduledText: {
+    color: '#339999',
+  },
+  transitText: {
+    color: '#FFCB45',
+  },
+  completedText: {
+    color: '#47709C',
+  },
+  declinedText: {
+    color: '#EB0000',
+  },
+  cardSubtitle: {
+    color: '#9CA3AF',
+    fontFamily: 'Outfit-Regular',
+    fontSize: responsiveFontSize(1.6),
+    lineHeight: responsiveFontSize(2),
+  },
+  // Legacy styles (keeping for compatibility)
   dropdown: {
     height: responsiveHeight(4),
     borderColor: 'gray',
@@ -513,54 +708,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#F6F6F6',
     borderRadius: 8,
     flexDirection: 'column',
-    //alignItems: 'center',
-    //justifyContent: 'center',
     borderColor: '#E0E0E0',
     borderWidth: 1,
     marginTop: responsiveHeight(1),
     marginBottom: responsiveHeight(15),
     padding: 20
-  },
-  shippingView: {
-    height: responsiveHeight(20),
-    //width: responsiveWidth(89),
-    backgroundColor: '#F3FFFF',
-    borderRadius: 8,
-    flexDirection: 'column',
-    //alignItems: 'center',
-    //justifyContent: 'center',
-    borderColor: '#D2EDED',
-    borderWidth: 1,
-    marginBottom: responsiveHeight(2),
-    padding: 10
-  },
-  shippingViewHeader: {
-    color: '#000000',
-    fontFamily: 'Outfit-Medium',
-    fontSize: responsiveFontSize(2.5),
-    marginBottom: responsiveHeight(1)
-  },
-  shippingViewHeader2: {
-    color: '#6C6C6C',
-    fontFamily: 'Outfit-Light',
-    fontSize: responsiveFontSize(2),
-    marginBottom: responsiveHeight(1)
-  },
-  shippingButtonView: {
-    backgroundColor: '#339999',
-    // borderColor: '#E0E0E0',
-    // borderWidth: 1,
-    height: responsiveHeight(5),
-    width: responsiveWidth(57),
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 10
-  },
-  shippingButtonText: {
-    color: '#FFFFFF',
-    fontFamily: 'Outfit-Medium',
-    fontSize: responsiveFontSize(2),
-    width: responsiveWidth(45),
   },
   firstCardView: {
     height: responsiveHeight(17),
@@ -569,7 +721,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     flexDirection: 'column',
     alignItems: 'center',
-    //justifyContent: 'center',
     borderColor: '#E0E0E0',
     borderWidth: 1,
   },
@@ -645,12 +796,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: responsiveHeight(9),
     width: responsiveWidth(89),
-    borderRadius: 10,
-    marginBottom: 10,
+    borderRadius: 12,
+    marginBottom: responsiveHeight(2),
     flexDirection: 'row',
-    //justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20
+    padding: 20,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
   },
   warningPopupView: {
     backgroundColor: '#FFFFFF',
@@ -674,6 +835,4 @@ const styles = StyleSheet.create({
     fontFamily: 'Outfit-Medium',
     fontSize: responsiveFontSize(2)
   }
-
-
 });
