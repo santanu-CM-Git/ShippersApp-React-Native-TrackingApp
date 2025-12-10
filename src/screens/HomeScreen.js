@@ -35,6 +35,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import messaging from '@react-native-firebase/messaging';
 import LocationServicesDialogBox from "react-native-android-location-services-dialog-box";
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LinearGradient from 'react-native-linear-gradient';
 
 const data = [
   { label: 'Today', value: '1' },
@@ -300,21 +301,56 @@ export default function HomeScreen({  }) {
           : <></>}
         
         {/* Hero Section */}
-        <View style={styles.shippingView}>
+        <LinearGradient
+          colors={['#E6F7F7', '#F0FDFD', '#FFFFFF']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.shippingView}
+        >
           <View style={styles.shippingContent}>
-            <Text style={styles.shippingViewHeader}>Ship anything anywhere</Text>
-            <Text style={styles.shippingViewHeader2}>Reliable delivery solutions to get anything you need, wherever it needs to go</Text>
+            <View style={styles.heroHeaderContainer}>
+              <View style={styles.iconCircle}>
+                <Icon name="box" size={28} color="#339999" />
+              </View>
+              <Text style={styles.shippingViewHeader}>Ship anything anywhere</Text>
+            </View>
+            <Text style={styles.shippingViewHeader2}>
+              Reliable delivery solutions to get anything you need, wherever it needs to go
+            </Text>
+            <View style={styles.featuresRow}>
+              <View style={[styles.featureItem, { marginRight: responsiveWidth(1.5) }]}>
+                <Icon name="check" size={16} color="#339999" />
+                <Text style={styles.featureText}>Fast Delivery</Text>
+              </View>
+              <View style={[styles.featureItem, { marginRight: responsiveWidth(1.5) }]}>
+                <Icon name="check" size={16} color="#339999" />
+                <Text style={styles.featureText}>Secure</Text>
+              </View>
+              <View style={[styles.featureItem, { marginRight: 0 }]}>
+                <Icon name="check" size={16} color="#339999" />
+                <Text style={styles.featureText}>Trackable</Text>
+              </View>
+            </View>
             <TouchableOpacity 
               onPress={() => navigation.navigate('AddShippingDetails')}
               activeOpacity={0.8}
             >
-              <View style={styles.shippingButtonView}>
+              <LinearGradient
+                colors={['#339999', '#2D8A8A']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.shippingButtonView}
+              >
                 <Text style={styles.shippingButtonText}>Upload Shipping Details</Text>
-                <Icon name="arrow-right" size={20} color="#FFFFFF" style={{ marginLeft: 8 }} />
-              </View>
+                <View style={styles.buttonIconCircle}>
+                  <Icon name="arrow-right" size={18} color="#339999" />
+                </View>
+              </LinearGradient>
             </TouchableOpacity>
           </View>
-        </View>
+          <View style={styles.decorativeCircle1} />
+          <View style={styles.decorativeCircle2} />
+        </LinearGradient>
 
         {/* Quick Actions Section */}
         <View style={styles.quickActionsContainer}>
@@ -469,65 +505,153 @@ const styles = StyleSheet.create({
   },
   // Hero Section Styles
   shippingView: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 20,
     marginBottom: responsiveHeight(2.5),
-    padding: responsiveWidth(5),
+    paddingHorizontal: responsiveWidth(3),
+    paddingVertical: responsiveHeight(2),
+    overflow: 'hidden',
+    position: 'relative',
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.1,
-        shadowRadius: 12,
+        shadowColor: '#339999',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.15,
+        shadowRadius: 16,
       },
       android: {
-        elevation: 4,
+        elevation: 8,
       },
     }),
     borderWidth: 1,
-    borderColor: '#E8F5F5',
+    borderColor: '#D0F0F0',
   },
   shippingContent: {
     flexDirection: 'column',
+    zIndex: 2,
+  },
+  heroHeaderContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: responsiveHeight(1.5),
+  },
+  iconCircle: {
+    width: responsiveWidth(12),
+    height: responsiveWidth(12),
+    borderRadius: responsiveWidth(6),
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: responsiveWidth(3),
+    ...Platform.select({
+      ios: {
+        shadowColor: '#339999',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+      },
+      android: {
+        elevation: 3,
+      },
+    }),
   },
   shippingViewHeader: {
     color: '#1A1A1A',
     fontFamily: 'Outfit-Bold',
-    fontSize: responsiveFontSize(2.8),
-    marginBottom: responsiveHeight(1),
-    lineHeight: responsiveFontSize(3.5),
+    fontSize: responsiveFontSize(2.4),
+    flex: 1,
+    lineHeight: responsiveFontSize(3),
   },
   shippingViewHeader2: {
-    color: '#6B7280',
+    color: '#4B5563',
     fontFamily: 'Outfit-Regular',
-    fontSize: responsiveFontSize(1.9),
+    fontSize: responsiveFontSize(2),
     marginBottom: responsiveHeight(2),
-    lineHeight: responsiveFontSize(2.5),
+    lineHeight: responsiveFontSize(2.6),
+  },
+  featuresRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: responsiveHeight(2.5),
+  },
+  featureItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: responsiveWidth(2.5),
+    paddingVertical: responsiveHeight(0.8),
+    borderRadius: 20,
+    flex: 1,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
+  },
+  featureText: {
+    color: '#339999',
+    fontFamily: 'Outfit-Medium',
+    fontSize: responsiveFontSize(1.6),
+    marginLeft: responsiveWidth(1.5),
   },
   shippingButtonView: {
-    backgroundColor: '#339999',
-    height: responsiveHeight(6),
-    width: responsiveWidth(70),
+    height: responsiveHeight(6.5),
+    width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: 14,
     flexDirection: 'row',
+    paddingHorizontal: responsiveWidth(5),
     ...Platform.select({
       ios: {
         shadowColor: '#339999',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
+        shadowOpacity: 0.4,
+        shadowRadius: 10,
       },
       android: {
-        elevation: 6,
+        elevation: 8,
       },
     }),
   },
   shippingButtonText: {
     color: '#FFFFFF',
     fontFamily: 'Outfit-SemiBold',
-    fontSize: responsiveFontSize(2.1),
+    fontSize: responsiveFontSize(2.2),
+    marginRight: responsiveWidth(2),
+  },
+  buttonIconCircle: {
+    width: responsiveWidth(7),
+    height: responsiveWidth(7),
+    borderRadius: responsiveWidth(3.5),
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  decorativeCircle1: {
+    position: 'absolute',
+    width: responsiveWidth(40),
+    height: responsiveWidth(40),
+    borderRadius: responsiveWidth(20),
+    backgroundColor: 'rgba(51, 153, 153, 0.08)',
+    top: -responsiveWidth(10),
+    right: -responsiveWidth(10),
+    zIndex: 1,
+  },
+  decorativeCircle2: {
+    position: 'absolute',
+    width: responsiveWidth(25),
+    height: responsiveWidth(25),
+    borderRadius: responsiveWidth(12.5),
+    backgroundColor: 'rgba(51, 153, 153, 0.12)',
+    bottom: -responsiveWidth(5),
+    left: -responsiveWidth(5),
+    zIndex: 1,
   },
   // Quick Actions Section
   quickActionsContainer: {
