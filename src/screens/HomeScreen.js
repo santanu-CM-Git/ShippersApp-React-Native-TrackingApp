@@ -580,7 +580,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: responsiveWidth(2.5),
     paddingVertical: responsiveHeight(0.8),
     borderRadius: 20,
-    flex: 1,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -597,7 +596,7 @@ const styles = StyleSheet.create({
     color: '#339999',
     fontFamily: 'Outfit-Medium',
     fontSize: responsiveFontSize(1.6),
-    marginLeft: responsiveWidth(1.5),
+    marginLeft: responsiveWidth(1),
   },
   shippingButtonView: {
     height: responsiveHeight(6.5),
