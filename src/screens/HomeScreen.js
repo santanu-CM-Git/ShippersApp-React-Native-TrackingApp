@@ -686,7 +686,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: responsiveWidth(4),
-    minHeight: responsiveHeight(18),
+    height: responsiveHeight(22),
     ...Platform.select({
       ios: {
         shadowColor: '#000',
