@@ -108,6 +108,8 @@ const AddShippingDetails = ({ route }) => {
 
     const [selectedId1, setSelectedId1] = useState('1');
     const [selectedId2, setSelectedId2] = useState('1');
+    const [selectedId3, setSelectedId3] = useState(null);
+    const [deliveryTypeError, setDeliveryTypeError] = useState('');
 
     const [isModalVisible, setModalVisible] = useState(false);
     const [modalData, setModalData] = useState(null);
@@ -156,6 +158,30 @@ const AddShippingDetails = ({ route }) => {
             size: 20,
 
         }
+    ]), []);
+    const radioButtons3 = useMemo(() => ([
+        {
+            id: '1',
+            label: 'Standard',
+            value: 'Standard',
+            labelStyle: {
+                color: '#716E6E'
+            },
+            borderColor: '#716E6E',
+            color: '#716E6E',
+            size: 20,
+        },
+        {
+            id: '2',
+            label: 'Express',
+            value: 'Express',
+            labelStyle: {
+                color: '#716E6E'
+            },
+            borderColor: '#716E6E',
+            color: '#716E6E',
+            size: 20,
+        },
     ]), []);
 
     const [dataCargo, setdataCargo] = useState([])
@@ -796,6 +822,8 @@ const AddShippingDetails = ({ route }) => {
                 setdeliveryError('Please enter Delivery date')
             } else if (deliveryTime == 'HH:mm') {
                 setDeliveryTimeError('Please enter Delivery time')
+            } else if (!selectedId3) {
+                setDeliveryTypeError('Please select delivery type')
             } else if (!loadcashvalue) {
                 setloadcashvalueError('Please enter load cash value')
             } else {
@@ -840,6 +868,8 @@ const AddShippingDetails = ({ route }) => {
                 setdeliveryError('Please enter Delivery date')
             } else if (deliveryTime == 'HH:mm') {
                 setDeliveryTimeError('Please enter Delivery time')
+            } else if (!selectedId3) {
+                setDeliveryTypeError('Please select delivery type')
             } else if (!loadcashvalue) {
                 setloadcashvalueError('Please enter load cash value')
             } else {
@@ -961,6 +991,7 @@ const AddShippingDetails = ({ route }) => {
             "pickup_time": pickupTime,
             "expected_delivery_date": deliverydate,
             "delivery_time": deliveryTime,
+            "delivery_type": selectedId3 == '1' ? "Standard" : selectedId3 == '2' ? "Express" : "",
             "load_cache_value": loadcashvalue,
             "load_photo": LoadPhoto,
             "payment_term_options": selectedId2,
@@ -1034,6 +1065,7 @@ const AddShippingDetails = ({ route }) => {
         formData.append("pickup_time", pickupTime);
         formData.append("expected_delivery_date", moment(deliverydate, "DD-MM-YYYY").format("YYYY-MM-DD"));
         formData.append("delivery_time", deliveryTime);
+        formData.append("delivery_type", selectedId3 == '1' ? "Standard" : selectedId3 == '2' ? "Express" : "");
         formData.append("load_cache_value", loadcashvalue);
         formData.append("payment_term_options", "Upfront 30% and 70% after pick up");
         // Add shipping rate price if available
@@ -2011,6 +2043,26 @@ const AddShippingDetails = ({ route }) => {
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
                             style={styles.header}>
+                            Delivery Type
+                        </Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {deliveryTypeError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryTypeError}</Text> : <></>}
+                    <View style={{ marginBottom: responsiveHeight(2), marginLeft: -responsiveWidth(2.5) }}>
+                        <RadioGroup
+                            radioButtons={radioButtons3}
+                            onPress={(id) => {
+                                setSelectedId3(id);
+                                setDeliveryTypeError('');
+                            }}
+                            selectedId={selectedId3}
+                            layout='row'
+                            containerStyle={{ flexWrap: 'wrap' }}
+                        />
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text
+                            style={styles.header}>
                             Load Cash Value
                         </Text>
                         <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
@@ -2156,6 +2208,11 @@ const AddShippingDetails = ({ route }) => {
                                         {modalData.delivery_area_name && (
                                             <Text style={styles.productHeaderText}>Area: <Text style={styles.productHeaderValue}>{modalData.delivery_area_name}</Text></Text>
                                         )}
+                                    </View>
+                                )}
+                                {modalData.delivery_type && (
+                                    <View style={{ marginTop: 5 }}>
+                                        <Text style={styles.productHeaderText}>Delivery Type: <Text style={styles.productHeaderValue}>{modalData.delivery_type}</Text></Text>
                                     </View>
                                 )}
                                 <View
