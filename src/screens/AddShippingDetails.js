@@ -108,7 +108,7 @@ const AddShippingDetails = ({ route }) => {
 
     const [selectedId1, setSelectedId1] = useState('1');
     const [selectedId2, setSelectedId2] = useState('1');
-    const [selectedId3, setSelectedId3] = useState(null);
+    const [selectedId3, setSelectedId3] = useState('1');
     const [deliveryTypeError, setDeliveryTypeError] = useState('');
 
     const [isModalVisible, setModalVisible] = useState(false);
@@ -894,6 +894,7 @@ const AddShippingDetails = ({ route }) => {
                     region_id: parseInt(pickupRegion, 10),
                     pickup_area:parseInt(pickupArea, 10),
                     delivery_area:parseInt(deliveryArea, 10),
+                    delivery_type: selectedId3 == '1' ? "Standard" : selectedId3 == '2' ? "Express" : "",
                 };
 
                 console.log('params', params);
