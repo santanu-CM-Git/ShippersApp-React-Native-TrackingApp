@@ -5,7 +5,7 @@ import { responsiveFontSize, responsiveHeight, responsiveWidth } from 'react-nat
 import { Dropdown } from 'react-native-element-dropdown';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 
-import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import { TextInput, LongPressGestureHandler, State } from 'react-native-gesture-handler'
 import { crossIconImg, dateIconImg, deleteImg, editImg, mappinImg, phoneImg, plus, pointerImg, searchImg, uploadImg, userPhoto } from '../utils/Images'
 import CustomHeader from '../components/CustomHeader'
@@ -312,7 +312,7 @@ const AddShippingDetails = ({ route }) => {
                     } else if (Array.isArray(res.data)) {
                         regionsData = res.data;
                     }
-                    
+
                     if (regionsData && Array.isArray(regionsData) && regionsData.length > 0) {
                         const formattedData = regionsData.map(item => ({
                             label: item.name,
@@ -355,7 +355,7 @@ const AddShippingDetails = ({ route }) => {
                     } else if (Array.isArray(res.data)) {
                         territoriesData = res.data;
                     }
-                    
+
                     if (territoriesData && Array.isArray(territoriesData) && territoriesData.length > 0) {
                         const formattedData = territoriesData.map(item => ({
                             label: item.territory_name || item.name,
@@ -411,7 +411,7 @@ const AddShippingDetails = ({ route }) => {
                     } else if (Array.isArray(res.data)) {
                         areasData = res.data;
                     }
-                    
+
                     if (areasData && Array.isArray(areasData) && areasData.length > 0) {
                         const formattedData = areasData.map(item => ({
                             label: item.area_name || item.name,
@@ -445,11 +445,9 @@ const AddShippingDetails = ({ route }) => {
     }
 
     useEffect(() => {
-        fetchCargoType()
-        fetchVehicleType()
         fetchProfileDetails()
         fetchRegions()
-        
+
         return () => {
             isMountedRef.current = false;
         };
@@ -501,7 +499,7 @@ const AddShippingDetails = ({ route }) => {
 
     const openCamera = async () => {
         const hasPermission = await requestCameraPermission();
-        
+
         if (!hasPermission) {
             Alert.alert(
                 'Permission Required',
@@ -523,7 +521,7 @@ const AddShippingDetails = ({ route }) => {
                 console.log('Camera was cancelled');
                 return;
             }
-            
+
             if (response.errorMessage) {
                 console.error('Camera Error: ', response.errorMessage);
                 Alert.alert(
@@ -553,7 +551,7 @@ const AddShippingDetails = ({ route }) => {
                 console.log('Gallery was cancelled');
                 return;
             }
-            
+
             if (response.errorMessage) {
                 console.error('Gallery Error: ', response.errorMessage);
                 return;
@@ -598,13 +596,13 @@ const AddShippingDetails = ({ route }) => {
     const reverseGeocode = async (latitude, longitude, retryCount = 0) => {
         const MAX_RETRIES = 2;
         const RETRY_DELAY = 1000; // 1 second
-        
+
         try {
             if (!latitude || !longitude || isNaN(latitude) || isNaN(longitude)) {
                 console.log('Invalid coordinates for reverse geocode:', latitude, longitude);
                 throw new Error('Invalid coordinates provided for reverse geocoding');
             }
-            
+
             const apiKey = Platform.OS == 'android' ? GOOGLE_MAP_KEY_ANDROID : GOOGLE_MAP_KEY_IOS;
             if (!apiKey) {
                 console.log('Google Maps API key not found');
@@ -616,14 +614,14 @@ const AddShippingDetails = ({ route }) => {
             console.log('Longitude: ', longitude);
             const response = await axios.get(
                 `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`,
-                { 
+                {
                     timeout: 20000, // Increased timeout to 20 seconds
                     headers: {
                         'Accept': 'application/json',
                     }
                 }
             );
-            
+
             // Check for API errors in response
             if (response.data && response.data.status) {
                 const status = response.data.status;
@@ -639,11 +637,11 @@ const AddShippingDetails = ({ route }) => {
                     throw new Error(`Google Maps API error: ${status}`);
                 }
             }
-            
+
             if (response.data && response.data.results && response.data.results.length > 0) {
                 return response.data.results[0].formatted_address;
             }
-            
+
             throw new Error('No address results returned from Google Maps API');
         } catch (error) {
             console.log('Reverse geocode error:', error);
@@ -653,20 +651,20 @@ const AddShippingDetails = ({ route }) => {
                 response: error.response?.status,
                 isNetworkError: error.code === 'ERR_NETWORK' || error.message === 'Network Error'
             });
-            
+
             // Check if it's a network error that we should retry
-            const isNetworkError = error.code === 'ERR_NETWORK' || 
-                                 error.message === 'Network Error' ||
-                                 error.message?.toLowerCase().includes('network error') ||
-                                 (!error.response && error.request);
-            
+            const isNetworkError = error.code === 'ERR_NETWORK' ||
+                error.message === 'Network Error' ||
+                error.message?.toLowerCase().includes('network error') ||
+                (!error.response && error.request);
+
             // Retry logic for network errors
             if (isNetworkError && retryCount < MAX_RETRIES) {
                 console.log(`Retrying reverse geocode (attempt ${retryCount + 1}/${MAX_RETRIES})...`);
                 await new Promise(resolve => setTimeout(resolve, RETRY_DELAY * (retryCount + 1)));
                 return reverseGeocode(latitude, longitude, retryCount + 1);
             }
-            
+
             if (error.response) {
                 console.log('Error response:', error.response.data);
                 // If it's an axios error with response, check the status
@@ -676,22 +674,22 @@ const AddShippingDetails = ({ route }) => {
                     throw new Error('Too many requests to Google Maps API. Please try again later.');
                 }
             }
-            
+
             // Handle network errors specifically
             if (isNetworkError) {
                 throw new Error('Network connection failed. Please check your internet connection and try again.');
             }
-            
+
             // If error already has a message (from our throws above), re-throw it
             if (error.message && !error.message.includes('timeout') && !error.message.includes('Network')) {
                 throw error;
             }
-            
+
             // Handle timeout errors
             if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
                 throw new Error('Request timeout. Please check your internet connection and try again.');
             }
-            
+
             throw new Error('Failed to get address from location. Please try again.');
         }
     };
@@ -701,7 +699,7 @@ const AddShippingDetails = ({ route }) => {
         try {
             setIsGettingLocation(true);
             setLocationType(type);
-            
+
             // Get current location - GetLocation handles permissions internally
             let location;
             try {
@@ -725,20 +723,20 @@ const AddShippingDetails = ({ route }) => {
                     throw new Error('Failed to get location. Please ensure location services are enabled.');
                 }
             }
-            
+
             if (!location || (location.latitude === undefined) || (location.longitude === undefined)) {
                 throw new Error('Invalid location data received');
             }
-            
+
             const { latitude, longitude } = location;
-            
+
             // Reverse geocode to get address
             const address = await reverseGeocode(latitude, longitude);
-            
+
             if (!address) {
                 throw new Error('Could not get address for current location');
             }
-            
+
             // Only update state if component is still mounted
             if (isMountedRef.current) {
                 if (type === 'pickup') {
@@ -754,7 +752,7 @@ const AddShippingDetails = ({ route }) => {
                     setLocationdeliveryError('');
                     setIsDeliveryCurrentLocation(true); // Mark as current location
                 }
-                
+
                 Toast.show({
                     type: 'success',
                     text1: 'Location Updated',
@@ -818,10 +816,6 @@ const AddShippingDetails = ({ route }) => {
                 setpickupdateError('Please enter Pickup date')
             } else if (pickupTime == 'HH:mm') {
                 setPickupTimeError('Please enter Pickup time')
-            } else if (deliverydate == 'DD-MM-YYYY') {
-                setdeliveryError('Please enter Delivery date')
-            } else if (deliveryTime == 'HH:mm') {
-                setDeliveryTimeError('Please enter Delivery time')
             } else if (!selectedId3) {
                 setDeliveryTypeError('Please select delivery type')
             } else if (!loadcashvalue) {
@@ -864,10 +858,6 @@ const AddShippingDetails = ({ route }) => {
                 setpickupdateError('Please enter Pickup date')
             } else if (pickupTime == 'HH:mm') {
                 setPickupTimeError('Please enter Pickup time')
-            } else if (deliverydate == 'DD-MM-YYYY') {
-                setdeliveryError('Please enter Delivery date')
-            } else if (deliveryTime == 'HH:mm') {
-                setDeliveryTimeError('Please enter Delivery time')
             } else if (!selectedId3) {
                 setDeliveryTypeError('Please select delivery type')
             } else if (!loadcashvalue) {
@@ -892,8 +882,8 @@ const AddShippingDetails = ({ route }) => {
                     shipping_type: "shipper",
                     weight: parseInt(weight, 10),
                     region_id: parseInt(pickupRegion, 10),
-                    pickup_area:parseInt(pickupArea, 10),
-                    delivery_area:parseInt(deliveryArea, 10),
+                    pickup_area: parseInt(pickupArea, 10),
+                    delivery_area: parseInt(deliveryArea, 10),
                     delivery_type: selectedId3 == '1' ? "Standard" : selectedId3 == '2' ? "Express" : "",
                 };
 
@@ -910,6 +900,16 @@ const AddShippingDetails = ({ route }) => {
                         if (res.data.response.status.code === 200) {
                             const rateData = res.data.response.records;
                             setShippingRate(rateData);
+
+                            // Calculate delivery date from pickup date + delivery_days
+                            if (rateData.delivery_days && pickupdate !== 'DD-MM-YYYY') {
+                                const pickupDateMoment = moment(pickupdate, "DD-MM-YYYY");
+                                const calculatedDeliveryDate = moment(pickupDateMoment).add(parseInt(rateData.delivery_days), 'days');
+                                const formattedDeliveryDate = calculatedDeliveryDate.format('DD-MM-YYYY');
+                                setdeliveryDate(formattedDeliveryDate);
+                                setSelecteddelivery(calculatedDeliveryDate.toDate());
+                            }
+
                             setIsCalculatingRate(false);
                             submitToModal(rateData);
                         } else {
@@ -944,7 +944,7 @@ const AddShippingDetails = ({ route }) => {
 
     const submitToModal = (rateData = null) => {
         console.log(selectedId1);
-        
+
         // Find selected region, territory, and area names
         const selectedPickupRegion = pickupRegionsData.find(item => item.value === pickupRegion);
         const selectedPickupTerritory = pickupTerritoriesData.find(item => item.value === pickupTerritory);
@@ -952,10 +952,18 @@ const AddShippingDetails = ({ route }) => {
         const selectedDeliveryRegion = deliveryRegionsData.find(item => item.value === deliveryRegion);
         const selectedDeliveryTerritory = deliveryTerritoriesData.find(item => item.value === deliveryTerritory);
         const selectedDeliveryArea = deliveryAreasData.find(item => item.value === deliveryArea);
-        
+
         // Use rateData parameter if provided, otherwise fall back to state
         const shippingRateData = rateData || shippingRate;
-        
+
+        // Calculate delivery date from pickup date + delivery_days if rateData is available
+        let calculatedDeliveryDate = deliverydate;
+        if (rateData && rateData.delivery_days && pickupdate !== 'DD-MM-YYYY') {
+            const pickupDateMoment = moment(pickupdate, "DD-MM-YYYY");
+            const calculatedDate = moment(pickupDateMoment).add(parseInt(rateData.delivery_days), 'days');
+            calculatedDeliveryDate = calculatedDate.format('DD-MM-YYYY');
+        }
+
         const option = {
             "shipping_for": selectedId1 == '1' ? "for_myself" : "for_others",
             "shipper_name": firstname,
@@ -982,16 +990,13 @@ const AddShippingDetails = ({ route }) => {
             "delivery_area": deliveryArea,
             "delivery_area_name": selectedDeliveryArea ? selectedDeliveryArea.label : '',
             "load_description": loaddesc,
-            "cargo_type": cargovalue,
-            "verhicle_type": vehiclevalue,
             "weight": weight,
             "dimension_l": length,
             "dimension_b": width,
             "dimension_h": height,
             "pickup_date": pickupdate,
             "pickup_time": pickupTime,
-            "expected_delivery_date": deliverydate,
-            "delivery_time": deliveryTime,
+            "expected_delivery_date": calculatedDeliveryDate,
             "delivery_type": selectedId3 == '1' ? "Standard" : selectedId3 == '2' ? "Express" : "",
             "load_cache_value": loadcashvalue,
             "load_photo": LoadPhoto,
@@ -1056,16 +1061,21 @@ const AddShippingDetails = ({ route }) => {
         formData.append("delivery_territory", deliveryTerritory || "");
         formData.append("delivery_area", deliveryArea || "");
         formData.append("load_description", loaddesc);
-        formData.append("cargo_type", cargovalue);
-        formData.append("verhicle_type", vehiclevalue);
         formData.append("weight", weight);
         formData.append("dimension_l", length);
         formData.append("dimension_b", width);
         formData.append("dimension_h", height);
         formData.append("pickup_date", moment(pickupdate, "DD-MM-YYYY").format("YYYY-MM-DD"));
         formData.append("pickup_time", pickupTime);
-        formData.append("expected_delivery_date", moment(deliverydate, "DD-MM-YYYY").format("YYYY-MM-DD"));
-        formData.append("delivery_time", deliveryTime);
+
+        // Calculate delivery date if not already calculated or if still showing default value
+        let deliveryDateToUse = deliverydate;
+        if ((deliverydate === 'DD-MM-YYYY' || !deliverydate) && shippingRate && shippingRate.delivery_days && pickupdate !== 'DD-MM-YYYY') {
+            const pickupDateMoment = moment(pickupdate, "DD-MM-YYYY");
+            const calculatedDate = moment(pickupDateMoment).add(parseInt(shippingRate.delivery_days), 'days');
+            deliveryDateToUse = calculatedDate.format('DD-MM-YYYY');
+        }
+        formData.append("expected_delivery_date", moment(deliveryDateToUse, "DD-MM-YYYY").format("YYYY-MM-DD"));
         formData.append("delivery_type", selectedId3 == '1' ? "Standard" : selectedId3 == '2' ? "Express" : "");
         formData.append("load_cache_value", loadcashvalue);
         formData.append("payment_term_options", "Upfront 30% and 70% after pick up");
@@ -1125,17 +1135,32 @@ const AddShippingDetails = ({ route }) => {
                         ]);
                     }
                 })
-                .catch(e => {
-                    setIsLoading(false)
-                    console.log(`user update error ${e}`)
-                    console.log(e.response)
-                    Alert.alert('Oops..', "Something went wrong", [
-                        {
-                            text: 'Cancel',
-                            onPress: () => console.log('Cancel Pressed'),
-                            style: 'cancel',
-                        },
-                        { text: 'OK', onPress: () => console.log('OK Pressed') },
+                .catch(error => {
+                    setIsLoading(false);
+
+                    console.log('Error object:', error);
+                    console.log('Error message:', error.message);
+                    console.log('Error response:', error.response);
+                    console.log('Error request:', error.request);
+
+                    let errorMessage = 'Something went wrong';
+
+                    if (error.response) {
+                        // Backend responded with error
+                        errorMessage =
+                            error.response.data?.message ||
+                            error.response.data?.error ||
+                            'Server error';
+                    } else if (error.request) {
+                        // Request made but no response
+                        errorMessage = 'No response from server. Please check your internet or server.';
+                    } else {
+                        // Axios setup or network error
+                        errorMessage = error.message; // <-- THIS IS YOUR CASE
+                    }
+
+                    Alert.alert('Oops..', errorMessage, [
+                        { text: 'OK' }
                     ]);
                 });
         });
@@ -1399,13 +1424,13 @@ const AddShippingDetails = ({ route }) => {
                             <View style={[styles.textInput, { flex: 1, justifyContent: 'center', paddingVertical: 0 }]}>
                                 <Text style={styles.locationText} numberOfLines={2}>{locationpickup}</Text>
                             </View>
-                            <TouchableOpacity 
+                            <TouchableOpacity
                                 onPress={clearPickupCurrentLocation}
                                 style={styles.locationButton}
                             >
-                                <Image 
-                                    source={crossIconImg} 
-                                    style={styles.crossIcon} 
+                                <Image
+                                    source={crossIconImg}
+                                    style={styles.crossIcon}
                                 />
                             </TouchableOpacity>
                         </View>
@@ -1414,7 +1439,7 @@ const AddShippingDetails = ({ route }) => {
                         <View style={[styles.inputView, { flex: 1, width: responsiveWidth(88), marginBottom: responsiveHeight(2), flexDirection: 'row', alignItems: 'center' }]} >
                             <View style={{ flex: 1 }}>
                                 <GooglePlacesAutocomplete
-                                    placeholder="Enter Pickup Location" 
+                                    placeholder="Enter Pickup Location"
                                     minLength={2}
                                     fetchDetails={true}
                                     onPress={(data, details = null) => {
@@ -1452,7 +1477,7 @@ const AddShippingDetails = ({ route }) => {
                                     }}
                                 />
                             </View>
-                            <TouchableOpacity 
+                            <TouchableOpacity
                                 onPress={() => {
                                     try {
                                         getCurrentLocationForField('pickup').catch(err => {
@@ -1466,12 +1491,12 @@ const AddShippingDetails = ({ route }) => {
                                 disabled={isGettingLocation && locationType === 'pickup'}
                                 style={styles.locationButton}
                             >
-                                <Image 
-                                    source={pointerImg} 
+                                <Image
+                                    source={pointerImg}
                                     style={[
-                                        styles.locationIcon, 
+                                        styles.locationIcon,
                                         isGettingLocation && locationType === 'pickup' && styles.locationIconLoading
-                                    ]} 
+                                    ]}
                                 />
                             </TouchableOpacity>
                         </View>
@@ -1593,13 +1618,13 @@ const AddShippingDetails = ({ route }) => {
                             <View style={[styles.textInput, { flex: 1, justifyContent: 'center', paddingVertical: 0 }]}>
                                 <Text style={styles.locationText} numberOfLines={2}>{locationdelivery}</Text>
                             </View>
-                            <TouchableOpacity 
+                            <TouchableOpacity
                                 onPress={clearDeliveryCurrentLocation}
                                 style={styles.locationButton}
                             >
-                                <Image 
-                                    source={crossIconImg} 
-                                    style={styles.crossIcon} 
+                                <Image
+                                    source={crossIconImg}
+                                    style={styles.crossIcon}
                                 />
                             </TouchableOpacity>
                         </View>
@@ -1616,7 +1641,7 @@ const AddShippingDetails = ({ route }) => {
                                         console.log('Place data:', data);
                                         console.log('Place details:', details);
                                         setLocationdelivery(details?.formatted_address);
-                                        setLocationdeliveryLat(details?.geometry?.location?.lat) 
+                                        setLocationdeliveryLat(details?.geometry?.location?.lat)
                                         setLocationdeliveryLong(details?.geometry?.location?.lng)
                                         setLocationdeliveryError('')
                                         setIsDeliveryCurrentLocation(false); // Not current location, user selected from autocomplete
@@ -1646,7 +1671,7 @@ const AddShippingDetails = ({ route }) => {
                                     }}
                                 />
                             </View>
-                            <TouchableOpacity 
+                            <TouchableOpacity
                                 onPress={() => {
                                     try {
                                         getCurrentLocationForField('delivery').catch(err => {
@@ -1660,12 +1685,12 @@ const AddShippingDetails = ({ route }) => {
                                 disabled={isGettingLocation && locationType === 'delivery'}
                                 style={styles.locationButton}
                             >
-                                <Image 
-                                    source={pointerImg} 
+                                <Image
+                                    source={pointerImg}
                                     style={[
-                                        styles.locationIcon, 
+                                        styles.locationIcon,
                                         isGettingLocation && locationType === 'delivery' && styles.locationIconLoading
-                                    ]} 
+                                    ]}
                                 />
                             </TouchableOpacity>
                         </View>
@@ -1771,64 +1796,6 @@ const AddShippingDetails = ({ route }) => {
                             //helperText={'Please enter lastname'}
                             inputType={'address'}
                             onChangeText={(text) => setloaddesc(text)}
-                        />
-                    </View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text
-                            style={styles.header}>
-                            Type of Cargo
-                        </Text>
-                    </View>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <Dropdown
-                            style={[styles.dropdownHalf, isCargoFocus && { borderColor: '#DDD' }]}
-                            placeholderStyle={styles.placeholderStyle}
-                            selectedTextStyle={styles.selectedTextStyle}
-                            inputSearchStyle={styles.inputSearchStyle}
-                            itemTextStyle={styles.selectedTextStyle}
-                            data={dataCargo}
-                            //search
-                            maxHeight={300}
-                            labelField="label"
-                            valueField="value"
-                            placeholder={!isCargoFocus ? 'Select Cargo' : '...'}
-                            searchPlaceholder="Search..."
-                            value={cargovalue}
-                            onFocus={() => setCargoIsFocus(true)}
-                            onBlur={() => setCargoIsFocus(false)}
-                            onChange={item => {
-                                setCargoValue(item.value);
-                                setCargoIsFocus(false);
-                            }}
-                        />
-                    </View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text
-                            style={styles.header}>
-                            Type of Vehicle
-                        </Text>
-                    </View>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <Dropdown
-                            style={[styles.dropdownHalf, isVehicleFocus && { borderColor: '#DDD' }]}
-                            placeholderStyle={styles.placeholderStyle}
-                            selectedTextStyle={styles.selectedTextStyle}
-                            inputSearchStyle={styles.inputSearchStyle}
-                            itemTextStyle={styles.selectedTextStyle}
-                            data={dataVehicle}
-                            //search
-                            maxHeight={300} 
-                            labelField="label"
-                            valueField="value"
-                            placeholder={!isVehicleFocus ? 'Select Vehicle' : '...'}
-                            searchPlaceholder="Search..."
-                            value={vehiclevalue}
-                            onFocus={() => setVehicleIsFocus(true)}
-                            onBlur={() => setVehicleIsFocus(false)}
-                            onChange={item => {
-                                setVehicleValue(item.value);
-                                setVehicleIsFocus(false);
-                            }}
                         />
                     </View>
 
@@ -1966,84 +1933,6 @@ const AddShippingDetails = ({ route }) => {
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
                             style={styles.header}>
-                            Expected Delivery Date
-                        </Text>
-                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
-                    </View>
-                    {deliverydateError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliverydateError}</Text> : <></>}
-                    <TouchableOpacity onPress={() => setdeliveryOpen(true)}>
-                        <View style={styles.dateView}>
-                            <Text style={styles.dayname}>  {deliverydate}</Text>
-                            <Image source={dateIconImg} style={styles.iconStyle} />
-                        </View>
-                    </TouchableOpacity>
-                    {opendelivery && (
-                        Platform.OS === 'android' ? (
-                            <RNDateTimePicker
-                                mode="date"
-                                display='spinner'
-                                value={selecteddelivery}
-                                textColor={'#000'}
-                                minimumDate={MIN_DATE}
-                                //maximumDate={MAX_DATE}
-                                themeVariant="light"
-                                onChange={(event, selectedDate) => handleAndroidChange2(event, selectedDate)}
-                            />) : (
-                            <View style={styles.iosPickerContainer}>
-                                <RNDateTimePicker
-                                    mode="date"
-                                    display="spinner" // Spinner for iOS
-                                    value={selecteddelivery}
-                                    textColor={'#000'}
-                                    minimumDate={MIN_DATE}
-                                    //maximumDate={MAX_DATE}
-                                    onChange={(event, selectedDate) => handleIOSChange2(event, selectedDate)}
-                                />
-                                <TouchableOpacity onPress={() => setdeliveryOpen(false)} style={styles.doneButton}>
-                                    <Text style={styles.doneText}>Done</Text>
-                                </TouchableOpacity>
-                            </View>
-                        )
-                    )}
-                    {/* Delivery Time */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text style={styles.header}>Delivery Time</Text>
-                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
-                    </View>
-                    {deliveryTimeError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryTimeError}</Text> : <></>}
-                    <TouchableOpacity onPress={() => setOpenDeliveryTime(true)}>
-                        <View style={styles.dateView}>
-                            <Text style={styles.dayname}>  {deliveryTime}</Text>
-                            <Image source={dateIconImg} style={styles.iconStyle} />
-                        </View>
-                    </TouchableOpacity>
-                    {openDeliveryTime && (
-                        Platform.OS === 'android' ? (
-                            <RNDateTimePicker
-                                mode="time"
-                                display='spinner'
-                                value={selectedDeliveryTime}
-                                textColor={'#000'}
-                                themeVariant="light"
-                                onChange={(event, selectedTime) => handleAndroidDeliveryTime(event, selectedTime)}
-                            />) : (
-                            <View style={styles.iosPickerContainer}>
-                                <RNDateTimePicker
-                                    mode="time"
-                                    display="spinner"
-                                    value={selectedDeliveryTime}
-                                    textColor={'#000'}
-                                    onChange={(event, selectedTime) => handleIOSDeliveryTime(event, selectedTime)}
-                                />
-                                <TouchableOpacity onPress={() => setOpenDeliveryTime(false)} style={styles.doneButton}>
-                                    <Text style={styles.doneText}>Done</Text>
-                                </TouchableOpacity>
-                            </View>
-                        )
-                    )}
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text
-                            style={styles.header}>
                             Delivery Type
                         </Text>
                         <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
@@ -2123,10 +2012,10 @@ const AddShippingDetails = ({ route }) => {
 
             </ScrollView>
             <View style={styles.buttonwrapper}>
-                <CustomButton 
-                    label={isCalculatingRate ? "Calculating Rate..." : "Request Pick Up"} 
-                    buttonIcon={false} 
-                    onPress={() => !isCalculatingRate && updateProfile()} 
+                <CustomButton
+                    label={isCalculatingRate ? "Calculating Rate..." : "Request Pick Up"}
+                    buttonIcon={false}
+                    onPress={() => !isCalculatingRate && updateProfile()}
                     buttonColor={isCalculatingRate ? 'gray' : null}
                 />
             </View>
@@ -2193,7 +2082,7 @@ const AddShippingDetails = ({ route }) => {
                                             source={dateIconImg}
                                             style={{ height: 18, width: 18, marginRight: 5 }}
                                         />
-                                        <Text style={styles.dateText}>{modalData.expected_delivery_date} {modalData.delivery_time}</Text>
+                                        <Text style={styles.dateText}>{modalData.expected_delivery_date}</Text>
                                     </View>
                                 </View>
                                 <View style={{ justifyContent: 'center', }}>
