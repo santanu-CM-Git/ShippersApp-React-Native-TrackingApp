@@ -216,8 +216,8 @@ const ShipmentTracking = () => {
                                         {/* </View> */}
                                         <View style={{ width: responsiveWidth(60), marginLeft: responsiveWidth(2) }}>
                                             <Text style={[styles.driverName, { marginBottom: 3 }]}>{item?.other?.driver_name}</Text>
-                                            <Text style={[styles.productHeaderText, { marginBottom: 3 }]}>Truck Number: <Text style={styles.productHeaderValue}>{item?.other.driver_vehicleregno}</Text></Text>
-                                            <Text style={styles.productHeaderText}>Truck Details: <Text style={styles.productHeaderValue}>{item?.other.driver_vehicletype}</Text></Text>
+                                            <Text style={[styles.productHeaderText, { marginBottom: 3 }]}>Vehicle Number: <Text style={styles.productHeaderValue}>{item?.other.driver_vehicleregno}</Text></Text>
+                                            <Text style={styles.productHeaderText}>Vehicle Details: <Text style={styles.productHeaderValue}>{item?.other.driver_vehicletype}</Text></Text>
                                         </View>
                                     </View>
                                 </>
