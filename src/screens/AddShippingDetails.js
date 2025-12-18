@@ -2013,7 +2013,7 @@ const AddShippingDetails = ({ route }) => {
             </ScrollView>
             <View style={styles.buttonwrapper}>
                 <CustomButton
-                    label={isCalculatingRate ? "Calculating Rate..." : "Request Pick Up"}
+                    label={isCalculatingRate ? "Calculating Rate..." : "Review Pick Up"}
                     buttonIcon={false}
                     onPress={() => !isCalculatingRate && updateProfile()}
                     buttonColor={isCalculatingRate ? 'gray' : null}
@@ -2024,7 +2024,7 @@ const AddShippingDetails = ({ route }) => {
                 {modalData && (
                     <View style={styles.modalContent}>
                         <View style={styles.modalFlexView}>
-                            <Text style={styles.modalTitle}>Load Review</Text>
+                            <Text style={styles.modalTitle}>Review Request</Text>
                             <TouchableOpacity onPress={() => toggleModal()}>
                                 <Image
                                     source={crossIconImg}

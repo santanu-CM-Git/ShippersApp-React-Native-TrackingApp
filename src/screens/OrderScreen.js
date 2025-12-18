@@ -421,7 +421,9 @@ const Scheduled = () => {
                       source={alertIconImg}
                       style={{ height: 18, width: 18, marginRight: 5, resizeMode: 'contain' }}
                     />
-                    <Text style={styles.shippingViewHeader}>Scheduled</Text>
+                    <Text style={styles.shippingViewHeader}>
+                      {item?.other?.driver_name ? 'Driver Assigned' : 'Waiting for Driver'}
+                    </Text>
                   </View>
                 </View>
                 <View style={{ padding: 10 }}>

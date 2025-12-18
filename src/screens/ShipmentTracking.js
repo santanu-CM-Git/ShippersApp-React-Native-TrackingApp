@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderColor: '#ddd',
         height: responsiveHeight(7),
-        backgroundColor: '#DEFFFF',
+        backgroundColor: '#ffedb3',
         borderTopRightRadius: 10,
         borderTopLeftRadius: 10
     },
