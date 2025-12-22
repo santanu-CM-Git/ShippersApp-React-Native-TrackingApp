@@ -1410,6 +1410,90 @@ const AddShippingDetails = ({ route }) => {
                         </>
                     }
 
+                    {/* Pickup Region, Territory, Area Dropdowns */}
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text style={styles.header}>Pickup Region</Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {pickupRegionError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupRegionError}</Text> : <></>}
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <Dropdown
+                            style={[styles.dropdownHalf, isPickupRegionFocus && { borderColor: '#DDD' }]}
+                            placeholderStyle={styles.placeholderStyle}
+                            selectedTextStyle={styles.selectedTextStyle}
+                            inputSearchStyle={styles.inputSearchStyle}
+                            itemTextStyle={styles.selectedTextStyle}
+                            data={pickupRegionsData}
+                            maxHeight={300}
+                            labelField="label"
+                            valueField="value"
+                            placeholder={!isPickupRegionFocus ? 'Select Pickup Region' : '...'}
+                            searchPlaceholder="Search..."
+                            value={pickupRegion}
+                            onFocus={() => setIsPickupRegionFocus(true)}
+                            onBlur={() => setIsPickupRegionFocus(false)}
+                            onChange={handlePickupRegionChange}
+                        />
+                    </View>
+
+                    {pickupRegion && (
+                        <>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text style={styles.header}>Pickup Territory</Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            {pickupTerritoryError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupTerritoryError}</Text> : <></>}
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                <Dropdown
+                                    style={[styles.dropdownHalf, isPickupTerritoryFocus && { borderColor: '#DDD' }]}
+                                    placeholderStyle={styles.placeholderStyle}
+                                    selectedTextStyle={styles.selectedTextStyle}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    itemTextStyle={styles.selectedTextStyle}
+                                    data={pickupTerritoriesData}
+                                    maxHeight={300}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder={!isPickupTerritoryFocus ? 'Select Pickup Territory' : '...'}
+                                    searchPlaceholder="Search..."
+                                    value={pickupTerritory}
+                                    onFocus={() => setIsPickupTerritoryFocus(true)}
+                                    onBlur={() => setIsPickupTerritoryFocus(false)}
+                                    onChange={handlePickupTerritoryChange}
+                                />
+                            </View>
+                        </>
+                    )}
+
+                    {pickupTerritory && (
+                        <>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text style={styles.header}>Pickup Area</Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            {pickupAreaError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupAreaError}</Text> : <></>}
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                <Dropdown
+                                    style={[styles.dropdownHalf, isPickupAreaFocus && { borderColor: '#DDD' }]}
+                                    placeholderStyle={styles.placeholderStyle}
+                                    selectedTextStyle={styles.selectedTextStyle}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    itemTextStyle={styles.selectedTextStyle}
+                                    data={pickupAreasData}
+                                    maxHeight={300}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder={!isPickupAreaFocus ? 'Select Pickup Area' : '...'}
+                                    searchPlaceholder="Search..."
+                                    value={pickupArea}
+                                    onFocus={() => setIsPickupAreaFocus(true)}
+                                    onBlur={() => setIsPickupAreaFocus(false)}
+                                    onChange={handlePickupAreaChange}
+                                />
+                            </View>
+                        </>
+                    )}
+
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
                             style={styles.header}>
@@ -1502,90 +1586,6 @@ const AddShippingDetails = ({ route }) => {
                         </View>
                     )}
 
-                    {/* Pickup Region, Territory, Area Dropdowns */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text style={styles.header}>Pickup Region</Text>
-                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
-                    </View>
-                    {pickupRegionError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupRegionError}</Text> : <></>}
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <Dropdown
-                            style={[styles.dropdownHalf, isPickupRegionFocus && { borderColor: '#DDD' }]}
-                            placeholderStyle={styles.placeholderStyle}
-                            selectedTextStyle={styles.selectedTextStyle}
-                            inputSearchStyle={styles.inputSearchStyle}
-                            itemTextStyle={styles.selectedTextStyle}
-                            data={pickupRegionsData}
-                            maxHeight={300}
-                            labelField="label"
-                            valueField="value"
-                            placeholder={!isPickupRegionFocus ? 'Select Pickup Region' : '...'}
-                            searchPlaceholder="Search..."
-                            value={pickupRegion}
-                            onFocus={() => setIsPickupRegionFocus(true)}
-                            onBlur={() => setIsPickupRegionFocus(false)}
-                            onChange={handlePickupRegionChange}
-                        />
-                    </View>
-
-                    {pickupRegion && (
-                        <>
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                <Text style={styles.header}>Pickup Territory</Text>
-                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
-                            </View>
-                            {pickupTerritoryError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupTerritoryError}</Text> : <></>}
-                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                                <Dropdown
-                                    style={[styles.dropdownHalf, isPickupTerritoryFocus && { borderColor: '#DDD' }]}
-                                    placeholderStyle={styles.placeholderStyle}
-                                    selectedTextStyle={styles.selectedTextStyle}
-                                    inputSearchStyle={styles.inputSearchStyle}
-                                    itemTextStyle={styles.selectedTextStyle}
-                                    data={pickupTerritoriesData}
-                                    maxHeight={300}
-                                    labelField="label"
-                                    valueField="value"
-                                    placeholder={!isPickupTerritoryFocus ? 'Select Pickup Territory' : '...'}
-                                    searchPlaceholder="Search..."
-                                    value={pickupTerritory}
-                                    onFocus={() => setIsPickupTerritoryFocus(true)}
-                                    onBlur={() => setIsPickupTerritoryFocus(false)}
-                                    onChange={handlePickupTerritoryChange}
-                                />
-                            </View>
-                        </>
-                    )}
-
-                    {pickupTerritory && (
-                        <>
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                <Text style={styles.header}>Pickup Area</Text>
-                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
-                            </View>
-                            {pickupAreaError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{pickupAreaError}</Text> : <></>}
-                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                                <Dropdown
-                                    style={[styles.dropdownHalf, isPickupAreaFocus && { borderColor: '#DDD' }]}
-                                    placeholderStyle={styles.placeholderStyle}
-                                    selectedTextStyle={styles.selectedTextStyle}
-                                    inputSearchStyle={styles.inputSearchStyle}
-                                    itemTextStyle={styles.selectedTextStyle}
-                                    data={pickupAreasData}
-                                    maxHeight={300}
-                                    labelField="label"
-                                    valueField="value"
-                                    placeholder={!isPickupAreaFocus ? 'Select Pickup Area' : '...'}
-                                    searchPlaceholder="Search..."
-                                    value={pickupArea}
-                                    onFocus={() => setIsPickupAreaFocus(true)}
-                                    onBlur={() => setIsPickupAreaFocus(false)}
-                                    onChange={handlePickupAreaChange}
-                                />
-                            </View>
-                        </>
-                    )}
-
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
                             style={styles.header}>
@@ -1604,7 +1604,92 @@ const AddShippingDetails = ({ route }) => {
                             onChangeText={(text) => setRecipientname(text)}
                         />
                     </View>
+                   
+                    {/* Delivery Region, Territory, Area Dropdowns */}
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text style={styles.header}>Delivery Region</Text>
+                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                    </View>
+                    {deliveryRegionError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryRegionError}</Text> : <></>}
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <Dropdown
+                            style={[styles.dropdownHalf, isDeliveryRegionFocus && { borderColor: '#DDD' }]}
+                            placeholderStyle={styles.placeholderStyle}
+                            selectedTextStyle={styles.selectedTextStyle}
+                            inputSearchStyle={styles.inputSearchStyle}
+                            itemTextStyle={styles.selectedTextStyle}
+                            data={deliveryRegionsData}
+                            maxHeight={300}
+                            labelField="label"
+                            valueField="value"
+                            placeholder={!isDeliveryRegionFocus ? 'Select Delivery Region' : '...'}
+                            searchPlaceholder="Search..."
+                            value={deliveryRegion}
+                            onFocus={() => setIsDeliveryRegionFocus(true)}
+                            onBlur={() => setIsDeliveryRegionFocus(false)}
+                            onChange={handleDeliveryRegionChange}
+                        />
+                    </View>
+
+                    {deliveryRegion && (
+                        <>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text style={styles.header}>Delivery Territory</Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            {deliveryTerritoryError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryTerritoryError}</Text> : <></>}
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                <Dropdown
+                                    style={[styles.dropdownHalf, isDeliveryTerritoryFocus && { borderColor: '#DDD' }]}
+                                    placeholderStyle={styles.placeholderStyle}
+                                    selectedTextStyle={styles.selectedTextStyle}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    itemTextStyle={styles.selectedTextStyle}
+                                    data={deliveryTerritoriesData}
+                                    maxHeight={300}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder={!isDeliveryTerritoryFocus ? 'Select Delivery Territory' : '...'}
+                                    searchPlaceholder="Search..."
+                                    value={deliveryTerritory}
+                                    onFocus={() => setIsDeliveryTerritoryFocus(true)}
+                                    onBlur={() => setIsDeliveryTerritoryFocus(false)}
+                                    onChange={handleDeliveryTerritoryChange}
+                                />
+                            </View>
+                        </>
+                    )}
+
+                    {deliveryTerritory && (
+                        <>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text style={styles.header}>Delivery Area</Text>
+                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
+                            </View>
+                            {deliveryAreaError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryAreaError}</Text> : <></>}
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                <Dropdown
+                                    style={[styles.dropdownHalf, isDeliveryAreaFocus && { borderColor: '#DDD' }]}
+                                    placeholderStyle={styles.placeholderStyle}
+                                    selectedTextStyle={styles.selectedTextStyle}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    itemTextStyle={styles.selectedTextStyle}
+                                    data={deliveryAreasData}
+                                    maxHeight={300}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder={!isDeliveryAreaFocus ? 'Select Delivery Area' : '...'}
+                                    searchPlaceholder="Search..."
+                                    value={deliveryArea}
+                                    onFocus={() => setIsDeliveryAreaFocus(true)}
+                                    onBlur={() => setIsDeliveryAreaFocus(false)}
+                                    onChange={handleDeliveryAreaChange}
+                                />
+                            </View>
+                        </>
+                    )}
+
+<View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text
                             style={styles.header}>
                             Delivery Location
@@ -1694,90 +1779,6 @@ const AddShippingDetails = ({ route }) => {
                                 />
                             </TouchableOpacity>
                         </View>
-                    )}
-
-                    {/* Delivery Region, Territory, Area Dropdowns */}
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Text style={styles.header}>Delivery Region</Text>
-                        <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
-                    </View>
-                    {deliveryRegionError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryRegionError}</Text> : <></>}
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <Dropdown
-                            style={[styles.dropdownHalf, isDeliveryRegionFocus && { borderColor: '#DDD' }]}
-                            placeholderStyle={styles.placeholderStyle}
-                            selectedTextStyle={styles.selectedTextStyle}
-                            inputSearchStyle={styles.inputSearchStyle}
-                            itemTextStyle={styles.selectedTextStyle}
-                            data={deliveryRegionsData}
-                            maxHeight={300}
-                            labelField="label"
-                            valueField="value"
-                            placeholder={!isDeliveryRegionFocus ? 'Select Delivery Region' : '...'}
-                            searchPlaceholder="Search..."
-                            value={deliveryRegion}
-                            onFocus={() => setIsDeliveryRegionFocus(true)}
-                            onBlur={() => setIsDeliveryRegionFocus(false)}
-                            onChange={handleDeliveryRegionChange}
-                        />
-                    </View>
-
-                    {deliveryRegion && (
-                        <>
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                <Text style={styles.header}>Delivery Territory</Text>
-                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
-                            </View>
-                            {deliveryTerritoryError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryTerritoryError}</Text> : <></>}
-                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                                <Dropdown
-                                    style={[styles.dropdownHalf, isDeliveryTerritoryFocus && { borderColor: '#DDD' }]}
-                                    placeholderStyle={styles.placeholderStyle}
-                                    selectedTextStyle={styles.selectedTextStyle}
-                                    inputSearchStyle={styles.inputSearchStyle}
-                                    itemTextStyle={styles.selectedTextStyle}
-                                    data={deliveryTerritoriesData}
-                                    maxHeight={300}
-                                    labelField="label"
-                                    valueField="value"
-                                    placeholder={!isDeliveryTerritoryFocus ? 'Select Delivery Territory' : '...'}
-                                    searchPlaceholder="Search..."
-                                    value={deliveryTerritory}
-                                    onFocus={() => setIsDeliveryTerritoryFocus(true)}
-                                    onBlur={() => setIsDeliveryTerritoryFocus(false)}
-                                    onChange={handleDeliveryTerritoryChange}
-                                />
-                            </View>
-                        </>
-                    )}
-
-                    {deliveryTerritory && (
-                        <>
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                <Text style={styles.header}>Delivery Area</Text>
-                                <Text style={{ color: 'red', marginBottom: responsiveHeight(2), fontFamily: 'Outfit-Medium', }}> *</Text>
-                            </View>
-                            {deliveryAreaError ? <Text style={{ color: 'red', fontFamily: 'PlusJakartaSans-Regular' }}>{deliveryAreaError}</Text> : <></>}
-                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                                <Dropdown
-                                    style={[styles.dropdownHalf, isDeliveryAreaFocus && { borderColor: '#DDD' }]}
-                                    placeholderStyle={styles.placeholderStyle}
-                                    selectedTextStyle={styles.selectedTextStyle}
-                                    inputSearchStyle={styles.inputSearchStyle}
-                                    itemTextStyle={styles.selectedTextStyle}
-                                    data={deliveryAreasData}
-                                    maxHeight={300}
-                                    labelField="label"
-                                    valueField="value"
-                                    placeholder={!isDeliveryAreaFocus ? 'Select Delivery Area' : '...'}
-                                    searchPlaceholder="Search..."
-                                    value={deliveryArea}
-                                    onFocus={() => setIsDeliveryAreaFocus(true)}
-                                    onBlur={() => setIsDeliveryAreaFocus(false)}
-                                    onChange={handleDeliveryAreaChange}
-                                />
-                            </View>
-                        </>
                     )}
 
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
